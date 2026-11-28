@@ -10,7 +10,7 @@
 <meta property="og:description" content="Flash 烧录器 + Studio AI 编程 + 免安装网页版">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261121">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
     <nav class="nav" id="nav">
       <a href="#download" data-i18n="nav.download">下载</a>
       <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="ha.html" data-i18n="nav.ha">HA 集成</a>
       <a href="#requirements" data-i18n="nav.requirements">系统要求</a>
       <a href="#faq" data-i18n="nav.faq">常见问题</a>
     </nav>
@@ -445,7 +446,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/></svg>
           </span>
           <h3 data-i18n="feat3.h3">Home Assistant 联动</h3>
-          <p data-i18n="feat3.p">生成的固件内置 MQTT Discovery，设备联网后自动出现在 Home Assistant，无需刷第三方固件。</p>
+          <p data-i18n="feat3.p">固件内置局域网 HTTP 接口与 mDNS 广播，Home Assistant 自动发现设备并生成开关与传感器，无需 MQTT Broker，<a href="ha.html">详见集成说明</a>。</p>
         </div>
         <div class="feature">
           <span class="ico ico-lg">
@@ -578,6 +579,15 @@
       </button>
     </header>
 
+    <div class="cs-ai" id="csAi">
+      <button class="cs-ai-btn" id="csAiBtn" type="button">
+        <span class="cs-ai-dot" aria-hidden="true"></span>
+        <span class="cs-ai-text" id="csAiText" data-i18n="cs.ai.enable">启用 AI 深度回答</span>
+        <span class="cs-ai-meta" id="csAiMeta" data-i18n="cs.ai.hint">本地小模型 · 首次约 460MB</span>
+      </button>
+      <div class="cs-ai-bar" id="csAiBar" hidden><i id="csAiFill"></i></div>
+    </div>
+
     <div class="cs-body" id="csBody">
       <div class="cs-msg cs-msg-bot" data-i18n="cs.greet">你好，我是 NovaForge 客服助手。输入关键词，或直接点下面的常见问题。</div>
       <div class="cs-chips" id="csChips"></div>
@@ -601,8 +611,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/support.js"></script>
-<script src="assets/i18n.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/support.js?v=20261121"></script>
+<script src="assets/i18n.js?v=20261121"></script>
+<script src="assets/cs-ai.js?v=20261121"></script>
+<script src="assets/app.js?v=20261121"></script>
 </body>
 </html>

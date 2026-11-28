@@ -669,7 +669,7 @@
         "授权码"
       ],
       "q_en": "How do I add the device to Home Assistant?",
-      "a_en": "The generated firmware includes MQTT Discovery. Point it at your MQTT broker, and the device appears in Home Assistant automatically once online."
+      "a_en": "Two routes. Recommended, no MQTT: install the novaforge community integration in Home Assistant (HACS custom repository or copy custom_components/novaforge) -> restart HA -> confirm the discovered device under Settings > Devices & Services -> paste the device control code shown in the app. Alternative: fill in your MQTT broker, reflash, and let HA MQTT discovery pick it up."
     },
     {
       "id": "FAQ-053",
@@ -1048,6 +1048,36 @@
       ],
       "q_en": "The app is laggy or uses a lot of memory?",
       "a_en": "Close unused projects, disable the local AI model when not needed, and avoid keeping the serial monitor open at high baud rates for long periods."
+    },
+    {
+      "id": "FAQ-085",
+      "cat": "Home Assistant 智能家居",
+      "q": "2.0 集成为什么要用 NovaForge 账号登录？",
+      "a": "2.0 起集成不再自带账号系统（旧邮箱服务器 / Gitee / 微信 AppID 方案已移除），改为登录 NovaForge 统一账号。账号由腾讯云开发 CloudBase 的 login 云函数统一处理注册、登录、续期与找回密码，本机只保存短期会话令牌，不保存密码，也不需要自建服务器。",
+      "kw": [
+        "账号",
+        "登录",
+        "2.0",
+        "云开发",
+        "CloudBase"
+      ],
+      "q_en": "Why does the 2.0 integration require a NovaForge account?",
+      "a_en": "Since 2.0 the integration ships no account system of its own. Sign-in goes through the unified NovaForge account hosted on Tencent CloudBase (login cloud function), which handles registration, sign-in, session renewal and password recovery. Only a short-lived session token is stored locally."
+    },
+    {
+      "id": "FAQ-086",
+      "cat": "Home Assistant 智能家居",
+      "q": "手机 App 里还要手动填 HA 地址吗？",
+      "a": "不用。集成登录成功后会把这台 Home Assistant 的地址登记到云端家庭通讯录，手机 App、网页版用同一个账号登录就会自动发现该家庭。若 HA 未配置外部 / 内部访问地址，登记会跳过，此时可在 App 里手动填地址，不影响本地设备接入。",
+      "kw": [
+        "地址",
+        "自动发现",
+        "家庭",
+        "手机端",
+        "登记"
+      ],
+      "q_en": "Do I still have to type the HA address in the mobile app?",
+      "a_en": "No. After sign-in the integration registers this Home Assistant address in your cloud household directory, so the mobile and web clients discover it automatically with the same account. If HA has no external/internal URL configured the registration is skipped and you can enter the address manually."
     }
   ]
 };
