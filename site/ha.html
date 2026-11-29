@@ -23,6 +23,7 @@
     <nav class="nav" id="nav">
       <a href="index.html#download">下载</a>
       <a href="ha.html">HA 集成</a>
+      <a href="extension.html">浏览器插件</a>
       <a href="index.html#features">功能</a>
       <a href="index.html#faq">常见问题</a>
     </nav>
@@ -40,9 +41,11 @@
         <h1>NovaForge for Home Assistant</h1>
         <p>NovaForge Studio 的官方 Home Assistant 社区集成。用 NovaForge 编译并烧录的 ESP32 固件内置局域网 HTTP API 与 mDNS 广播，安装本集成后 Home Assistant 会<strong>自动发现设备</strong>并创建开关 / 传感器实体——不需要 MQTT Broker，也不用刷 ESPHome、Tasmota 等第三方固件。</p>
         <p>
-          <a class="btn" href="#install">开始安装</a>
-          <a class="btn btn-ghost" href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">查看源码</a>
+          <a class="btn" href="downloads/novaforge-ha-2.0.0.zip" download>下载完整源码（zip）</a>
+          <a class="btn btn-ghost" href="#install">查看安装步骤</a>
+          <a class="btn btn-ghost" href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">GitHub 仓库</a>
         </p>
+        <p class="muted">源码包为官方 2.0.0 版，解压后把 <code>novaforge</code> 文件夹放进 HA 的 <code>custom_components/</code> 即可，无需 git、无需命令行。</p>
       </div>
 
       <div class="feature-grid">
@@ -66,26 +69,54 @@
     </div>
   </section>
 
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>下载</h2>
+        <p>整份源码点一下就下载到电脑，不需要 git，也不需要命令行。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>Home Assistant 集成</h3>
+          <p>官方 2.0.0 完整源码，含统一账号、自动发现、开关与传感器实体。</p>
+          <p><a class="btn" href="downloads/novaforge-ha-2.0.0.zip" download>下载 HA 集成源码</a></p>
+          <p class="muted">文件名：novaforge-ha-2.0.0.zip</p>
+        </div>
+        <div class="feature">
+          <h3>浏览器插件</h3>
+          <p>Chrome / Edge 可直接加载的扩展包，设备扫描、控制与云账号登录都在里面。</p>
+          <p><a class="btn" href="downloads/novaforge-browser-extension-1.0.0.zip" download>下载浏览器插件</a></p>
+          <p class="muted">加载方法见 <a href="extension.html">插件说明页</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="install">
     <div class="wrap">
       <div class="section-head">
         <h2>安装</h2>
-        <p>推荐 HACS 安装，可随仓库更新；也可手动复制目录。</p>
+        <p>推荐一键下载整份源码包，复制目录即可；也用 HACS 的用户可添加自定义仓库随版本更新。</p>
       </div>
 
-      <h3>方式一：HACS 自定义仓库（推荐）</h3>
+      <h3>方式一：一键下载源码包（新手推荐）</h3>
+      <p><a class="btn" href="downloads/novaforge-ha-2.0.0.zip" download>点此下载完整源码</a></p>
+      <ol>
+        <li>点上面的按钮，浏览器会把整份源码（zip）下载到你的电脑</li>
+        <li>解压 zip，得到一个 <code>novaforge-ha-2.0.0</code> 文件夹，里面是 <code>custom_components/novaforge</code></li>
+        <li>把其中的 <code>novaforge</code> 整个文件夹，复制到 HA 配置目录（配置文件所在目录）下的 <code>custom_components/</code> 里</li>
+        <li>在 HA「开发者工具 → 重启系统」重启，或重启整个 Home Assistant 容器</li>
+        <li>打开「设置 → 设备与服务 → 添加集成」，搜索 <strong>NovaForge</strong>，按提示输入邮箱密码</li>
+      </ol>
+
+      <h3>方式二：HACS 自定义仓库</h3>
       <ol>
         <li>打开 HACS → 右上角菜单 → <strong>Custom repositories</strong></li>
         <li>仓库地址填 <code>https://github.com/231ljk/ha-novaforg</code>，类别选 <strong>Integration</strong></li>
         <li>在 HACS 中安装 <strong>NovaForge</strong>，然后重启 Home Assistant</li>
       </ol>
 
-      <h3>方式二：手动安装</h3>
-      <ol>
-        <li>下载仓库内 <code>custom_components/novaforge</code> 整个目录</li>
-        <li>复制到 HA 配置目录下的 <code>custom_components/</code></li>
-        <li>重启 Home Assistant</li>
-      </ol>
+      <p class="muted">升级提醒：2.0.0 起为全新代码结构与统一账号流程，从旧版升级请先删掉旧的 NovaForge 条目，重新添加一次。</p>
     </div>
   </section>
 
@@ -101,7 +132,7 @@
         <li><strong>家庭通讯录</strong>：登录成功后集成把本机 HA 地址写入云端家庭通讯录，手机 App / 网页版 / 其它端用同一账号登录即自动发现这台家庭，不必手工抄地址。</li>
         <li><strong>同一账号跨端一致</strong>：微信登录与邮箱登录共用同一份家庭绑定，换端不用重新配对。</li>
       </ul>
-      <p>添加集成时选择「NovaForge 账号」流程，填入邮箱与密码即可；如需自建环境，可在高级选项里填写自定义云函数地址。</p>
+      <p>添加集成时只需三步：<strong>填邮箱密码</strong> → <strong>选设备</strong> → <strong>完成</strong>。第一次用同一个表单勾选「我是新用户，帮我创建账号」即可直接建号；账号服务地址已内置，高级用户仍可在集成选项里改成自建云函数。</p>
     </div>
   </section>
 
@@ -111,12 +142,13 @@
         <h2>接入设备</h2>
       </div>
       <ol>
-        <li>在 NovaForge Studio 中配置引脚，编译并烧录官方固件到 ESP32</li>
-        <li>设备联网后，打开 HA「设置 → 设备与服务」，会出现发现的 NovaForge 设备</li>
-        <li>点击确认，粘贴 NovaForge 软件「Home Assistant」页面的<strong>设备控制授权码</strong></li>
+        <li>在 NovaForge Studio 中配置引脚，编译并烧录官方固件到 ESP32，记下页面里的<strong>设备控制授权码</strong></li>
+        <li>设备联网后打开 HA「设置 → 设备与服务 → 添加集成」，搜索 <strong>NovaForge</strong></li>
+        <li>填邮箱与密码登录（新用户勾选「帮我创建账号」）</li>
+        <li>下一步会自动列出局域网里找到的设备，选一台即可；没扫到就先跳过，稍后再添加</li>
         <li>输出引脚自动生成<strong>开关</strong>，输入引脚自动生成<strong>二元传感器</strong></li>
       </ol>
-      <p>也可以在「添加集成 → NovaForge」中手动输入设备 IP + 控制授权码。</p>
+      <p class="muted">若设备没被扫到，在设备步骤里手动填 IP 与设备口令即可接入；设备与 HA 需在同一局域网。</p>
     </div>
   </section>
 
@@ -163,7 +195,7 @@
 
 <footer class="section" id="footer">
   <div class="wrap">
-    <p>NovaForge · <a href="index.html">返回首页</a> · <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a> · <a href="privacy.html">隐私政策</a> · <a href="terms.html">服务条款</a></p>
+    <p>NovaForge · <a href="index.html">返回首页</a> · <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a> · <a href="extension.html">浏览器插件</a> · <a href="privacy.html">隐私政策</a> · <a href="terms.html">服务条款</a></p>
   </div>
 </footer>
 

@@ -1,4 +1,4 @@
-# Dependencies and package caches
+﻿# Dependencies and package caches
 node_modules/
 node_modules-*/
 .npm-cache/
@@ -42,7 +42,10 @@ build/mimo/
 *.gguf
 
 # 安装包产物：由 GitHub / Gitee Release 分发，不进版本库
-site/downloads/
+site/downloads/*
+# 官网一键下载的两个源码包需要随站点发布（体积小，非安装包）
+!site/downloads/novaforge-ha-2.0.0.zip
+!site/downloads/novaforge-browser-extension-1.0.0.zip
 
 # 运营与上架材料（应用宝材料、软著源码、客服知识库、内部计划文档）
 store/

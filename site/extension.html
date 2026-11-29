@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NovaForge 浏览器插件 — 官方下载</title>
+<meta name="description" content="NovaForge 设备助手浏览器插件：在 Chrome / Edge 中扫描局域网 NovaForge ESP32 设备、查看状态、控制输出引脚，并用统一 NovaForge 账号查看家庭通讯录与 Home Assistant 地址。官网提供整包下载。">
+<meta name="theme-color" content="#008a7f">
+<meta property="og:title" content="NovaForge 浏览器插件">
+<meta property="og:description" content="点一下下载整包插件，解压后加载即可在浏览器里控制 NovaForge 设备">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=20261121">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html" aria-label="NovaForge 首页">
+      <span class="brand-badge">NF</span>
+      <span class="brand-name">NovaForge</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="index.html#download">下载</a>
+      <a href="ha.html">HA 集成</a>
+      <a href="extension.html">浏览器插件</a>
+      <a href="index.html#features">功能</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="topbar-actions">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="section" id="hero">
+    <div class="wrap">
+      <div class="section-head">
+        <h1>NovaForge 浏览器插件</h1>
+        <p>面向 NovaForge ESP32 设备的 Chromium 扩展（Manifest V3）。不用装任何软件，在浏览器里就能扫描局域网设备、查看运行状态、控制输出引脚，还能用 NovaForge 统一账号拉取家庭通讯录与 Home Assistant 地址。</p>
+        <p>
+          <a class="btn" href="downloads/novaforge-browser-extension-1.0.0.zip" download>下载插件整包（zip）</a>
+          <a class="btn btn-ghost" href="#install">查看安装步骤</a>
+        </p>
+        <p class="muted">文件名：novaforge-browser-extension-1.0.0.zip · 解压后用「加载已解压的扩展程序」装进 Chrome / Edge</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>局域网扫描</h3>
+          <p>按网段并发探测 <code>/api/state</code>，自动识别网内 NovaForge 设备，默认 <code>192.168.1.1–254</code>，前缀可改。</p>
+        </div>
+        <div class="feature">
+          <h3>实时控制</h3>
+          <p>填引脚号与电平即可开关输出，控制令牌按设备保存，不用每次重填。</p>
+        </div>
+        <div class="feature">
+          <h3>统一账号</h3>
+          <p>用 NovaForge 邮箱账号登录，直接看到家庭通讯录与这台家庭的 HA 地址。</p>
+        </div>
+        <div class="feature">
+          <h3>零安装依赖</h3>
+          <p>纯前端扩展，不装服务、不开端口，只用到 storage 权限与本机设备的 HTTP 直连。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>安装</h2>
+        <p>整包下载 → 解压 → 加载，三步完成。</p>
+      </div>
+
+      <h3>第一步：下载并解压</h3>
+      <ol>
+        <li>点<a href="downloads/novaforge-browser-extension-1.0.0.zip" download>下载插件整包</a>，浏览器会把 zip 存到电脑</li>
+        <li>解压 zip，得到 <code>novaforge-extension</code> 文件夹（内含 <code>manifest.json</code>、<code>popup.html</code> 等文件）</li>
+        <li><strong>不要删掉这个文件夹</strong>，加载后浏览器会一直从这里读取</li>
+      </ol>
+
+      <h3>第二步：加载到浏览器</h3>
+      <ol>
+        <li>Chrome 打开 <code>chrome://extensions</code>，Edge 打开 <code>edge://extensions</code></li>
+        <li>右上角（Edge 在左下角）打开「开发者模式」</li>
+        <li>点「加载已解压的扩展程序」，选中刚解压出来的 <code>novaforge-extension</code> 文件夹</li>
+        <li>工具栏出现 NovaForge 图标，点开就是设备面板</li>
+      </ol>
+
+      <h3>第三步：接入设备</h3>
+      <ol>
+        <li>让 ESP32 与电脑连同一个 Wi-Fi</li>
+        <li>在「设备」页签填网段前缀（如 <code>192.168.1</code>），点扫描</li>
+        <li>选中设备后即可查看状态、控制引脚；控制需要在设备页保存该设备的控制令牌</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="compat">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>兼容性</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="req-table">
+          <thead>
+            <tr><th>浏览器</th><th>支持情况</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Chrome 88+</td><td>支持</td><td>加载已解压的扩展程序</td></tr>
+            <tr><td>Edge 88+</td><td>支持</td><td>同上，Chromium 内核</td></tr>
+            <tr><td>小米浏览器（桌面）</td><td>视内核版本</td><td>需 Chromium 88+ 且开放扩展管理入口</td></tr>
+            <tr><td>小米浏览器（手机）</td><td>不支持</td><td>手机端浏览器不提供扩展安装</td></tr>
+            <tr><td>Firefox</td><td>不支持</td><td>暂未提供 MV2 / MV3 适配</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>常见问题</h2>
+      </div>
+
+      <h3>扫描不到设备？</h3>
+      <p>确认电脑与 ESP32 在同一 Wi-Fi，且网段前缀填对（家里常见 <code>192.168.1</code> 或 <code>192.168.0</code>）。设备刚上电时先等它连上路由再扫描。</p>
+
+      <h3>控制点了没反应？</h3>
+      <p><code>/api/state</code> 可匿名只读，<code>/api/set</code> 必须带设备控制令牌。请在设备页保存烧录时生成的令牌，再执行开关。</p>
+
+      <h3>插件和 HA 集成会冲突吗？</h3>
+      <p>不会。两者都直连设备局域网接口，只是入口不同：插件适合在电脑浏览器里随手看一眼，HA 集成负责自动化与长期记录。</p>
+
+      <h3>账号登录用哪个？</h3>
+      <p>与手机 App、HA 集成同一个 NovaForge 邮箱账号，插件只保存云端会话令牌，不保存密码。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="section" id="footer">
+  <div class="wrap">
+    <p>NovaForge · <a href="index.html">返回首页</a> · <a href="ha.html">HA 集成</a> · <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a> · <a href="privacy.html">隐私政策</a> · <a href="terms.html">服务条款</a></p>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=20261121"></script>
+</body>
+</html>
