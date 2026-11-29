@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>NovaForge 设备助手</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<header class="head">
+  <span class="badge">NF</span>
+  <div class="head-txt">
+    <strong>NovaForge 设备助手</strong>
+    <span class="sub">ESP32 局域网 · 云端账号</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" type="button" role="tab" data-panel="panel-devices" aria-selected="true">设备</button>
+  <button class="tab" type="button" role="tab" data-panel="panel-cloud" aria-selected="false">账号</button>
+  <button class="tab" type="button" role="tab" data-panel="panel-links" aria-selected="false">快捷</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ 设备 ============ -->
+  <section class="panel active" id="panel-devices">
+
+    <div class="field">
+      <label for="scanPrefix">网段前缀</label>
+      <input id="scanPrefix" type="text" value="192.168.1" placeholder="192.168.1" spellcheck="false">
+      <button class="btn btn-primary" id="scanBtn" type="button">扫描</button>
+    </div>
+    <p class="hint">将扫描 <code id="scanRangeText">192.168.1.1 – 192.168.1.254</code>，只读取设备公开状态。<br>网段选错扫不到，可在路由器上查看电脑/手机的 IP。</p>
+
+    <div class="progress" id="scanProgress" hidden>
+      <div class="progress-bar"><span id="scanFill"></span></div>
+      <div class="progress-row">
+        <span id="scanText">正在扫描…</span>
+        <button class="btn btn-ghost" id="scanStop" type="button" hidden>停止</button>
+      </div>
+    </div>
+
+    <div class="list" id="deviceList" hidden></div>
+    <p class="empty" id="deviceEmpty">还没扫描到设备。</p>
+
+    <div class="device-detail" id="deviceDetail" hidden>
+      <div class="field">
+        <label for="deviceIp">设备地址</label>
+        <input id="deviceIp" type="text" readonly>
+        <button class="btn btn-outline" id="deviceOpen" type="button">打开</button>
+      </div>
+
+      <div class="ops">
+        <button class="btn btn-outline active" id="opState" type="button">状态</button>
+        <button class="btn btn-outline" id="opCtrl" type="button">控制引脚</button>
+      </div>
+
+      <div id="deviceState">
+        <pre class="json" id="deviceJson"></pre>
+        <button class="btn btn-ghost" id="refreshState" type="button">刷新状态</button>
+      </div>
+
+      <div id="deviceCtrl" hidden>
+        <div class="field">
+          <label for="pin">引脚</label>
+          <input id="pin" type="number" min="0" max="64" placeholder="2" spellcheck="false">
+          <label class="lbl-inline" for="value">输出</label>
+          <select id="value">
+            <option value="0">0 · 低</option>
+            <option value="1">1 · 高</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ctrlToken">控制令牌</label>
+          <input id="ctrlToken" type="password" placeholder="128 位令牌" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <span></span>
+          <button class="btn btn-primary" id="sendBtn" type="button">发送控制</button>
+        </div>
+        <p class="hint">令牌与设备一一对应，只保存在本机浏览器；密码永远不保存。</p>
+      </div>
+
+      <div class="msg" id="deviceMsg" hidden></div>
+    </div>
+
+    <div class="msg" id="deviceErr" hidden></div>
+  </section>
+
+  <!-- ============ 账号 ============ -->
+  <section class="panel" id="panel-cloud">
+
+    <div id="cloudLoginBox">
+      <h2 class="h2">登录 NovaForge 账号</h2>
+      <div class="field">
+        <label for="email">邮箱</label>
+        <input id="email" type="email" placeholder="you" autocomplete="username" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" type="password" placeholder="••••••" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <span></span>
+        <button class="btn btn-primary" id="loginBtn" type="button">登录</button>
+        <button class="btn btn-ghost" id="logoutBtn" type="button" hidden>退出</button>
+      </div>
+      <p class="hint">账号由云开发平台托管；扩展只保存登录令牌与邮箱，密码仅用于这一次请求。</p>
+      <div class="msg" id="cloudMsg" hidden></div>
+    </div>
+
+    <div id="cloudHomeBox" hidden>
+      <div class="account-row">
+        <span class="avatar">NF</span>
+        <div>
+          <strong id="accountEmail">—</strong>
+          <div class="muted" id="accountStatus">已登录</div>
+        </div>
+        <button class="btn btn-outline" id="logoutBtn2" type="button">退出</button>
+      </div>
+
+      <div class="section-head">
+        <h2 class="h2">家庭通讯录</h2>
+        <span class="muted" id="homesCount"></span>
+      </div>
+      <button class="btn btn-outline" id="reloadHomes" type="button">刷新列表</button>
+      <div class="list" id="homeList"></div>
+      <div class="msg" id="homeMsg" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ 快捷 ============ -->
+  <section class="panel" id="panel-links">
+    <h2 class="h2">快捷入口</h2>
+    <p class="hint">GitHub Pages 上的 NovaForge 官网。</p>
+
+    <ul class="links">
+      <li>
+        <a href="https://231ljk.github.io/NovaForge-Studio/download.html" target="_blank" rel="noopener" data-open="https://231ljk.github.io/NovaForge-Studio/download.html">
+          <span class="ico ico-dl" aria-hidden="true"></span>
+          <span>
+            <strong>官方下载页</strong>
+            <span class="muted">Flash 烧录器 / Studio 桌面与移动端</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://231ljk.github.io/NovaForge-Studio/ha.html" target="_blank" rel="noopener" data-open="https://231ljk.github.io/NovaForge-Studio/ha.html">
+          <span class="ico ico-ha" aria-hidden="true"></span>
+          <span>
+            <strong>Home Assistant 集成说明</strong>
+            <span class="muted">安装 HACS 包，对接你的家庭自动化</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+    <p class="hint">如果页面打不开，请先访问 <a href="https://231ljk.github.io/NovaForge-Studio/" target="_blank" rel="noopener">开放平台入口</a>。</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>NovaForge 设备助手 · 只读状态</span>
+  <button class="btn btn-ghost" id="openConsole" type="button">控制台</button>
+</footer>
+
+<script src="popup.js"></script>
+</body>
+</html>

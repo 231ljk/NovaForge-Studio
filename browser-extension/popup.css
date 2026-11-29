@@ -1,0 +1,266 @@
+/* NovaForge 设备助手 — popup 样式 */
+
+:root {
+  --bg: #1b1e2a;
+  --bg2: #232a3b;
+  --bg3: #2b3244;
+  --line: #333b52;
+  --fg: #e8ecf5;
+  --fg2: #a6b0c8;
+  --accent: #ff7a3d;
+  --ok: #49d17f;
+  --warn: #ffd24a;
+  --err: #ff6b6b;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 400px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.5 "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- 头部 ---------- */
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #2a3350, #1f2435);
+  border-bottom: 1px solid var(--line);
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #2a1a0f;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.head-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.head-txt strong { font-size: 14px; }
+.head-txt .sub { color: var(--fg2); font-size: 11px; margin-top: 2px; }
+
+/* ---------- 标签页 ---------- */
+
+.tabs { display: flex; gap: 4px; padding: 8px 12px 0; }
+
+.tab {
+  flex: 1;
+  padding: 7px 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--fg2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--fg); }
+.tab:focus-visible { outline: 2px solid #ffb083; outline-offset: 1px; }
+
+.tab.active {
+  background: var(--bg2);
+  border-color: var(--line);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* ---------- 主体 ---------- */
+
+.wrap { padding: 10px 12px 12px; }
+.panel { display: none; }
+.panel.active { display: block; }
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--fg2);
+  font-size: 11px;
+}
+
+/* ---------- 表单 ---------- */
+
+.field {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.field label { flex: 0 0 56px; align-self: center; color: var(--fg2); font-size: 12px; }
+
+input, select, textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 7px;
+  background: #141824;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 12px/1.4 Consolas, "Courier New", monospace;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid #ff7a3d55;
+}
+
+select option { color: #e8ecf5; background: #1b1e2a; }
+input[readonly] { color: var(--fg2); }
+
+.lbl-inline { flex: 0 0 auto; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  background: #202636;
+  color: var(--fg);
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--bg3); }
+.btn:focus-visible { outline: 2px solid #ffb083; outline-offset: 1px; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.btn-primary { background: var(--accent); border-color: #d9602b; color: #160d05; font-weight: 700; }
+.btn-primary:hover { background: #ff8a52; }
+.btn-danger { background: #d23f3f; border-color: #a83232; }
+.btn-danger:hover { background: #e24b4b; }
+.btn-ghost { background: transparent; }
+
+.link {
+  background: none; border: none;
+  color: var(--fg2); font-size: 12px; padding: 0 4px;
+  cursor: pointer; text-decoration: underline;
+}
+.link:hover { color: var(--fg); }
+
+/* ---------- 设备列表/状态 ---------- */
+
+.devices { margin: 8px 0; padding: 0; list-style: none; }
+.devices li {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border: 1px solid transparent; border-radius: 8px;
+  cursor: pointer;
+}
+.devices li:hover { background: #262d3f; }
+.devices li.active { border-color: var(--line); background: var(--bg2); }
+.ip { font-family: Consolas, monospace; color: #ffb083; flex: 1 1 auto; }
+.nm { flex: 3 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.progress { height: 6px; background: #141824; border-radius: 3px; overflow: hidden; margin: 8px 0 4px; }
+.progress .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.status { color: var(--fg2); font-size: 12px; margin: 0 0 6px; }
+
+pre.json {
+  margin: 0 0 6px;
+  padding: 8px;
+  max-height: 200px; overflow: auto;
+  background: #141824;
+  border: 1px solid var(--line); border-radius: 8px;
+  color: #cfd8ee; font-size: 11px; line-height: 1.45;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.h2 { font-size: 12px; letter-spacing: .5px; color: var(--fg2); margin: 6px 0 6px; font-weight: 700; }
+.sep { border-top: 1px solid var(--line); margin: 8px 0; }
+
+.hint / code {
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.hint { color: #9aa3bb; font-size: 11px; line-height: 1.5; margin: 2px 0 8px; }
+.hint .h { color: var(--fg2) }
+
+.empty { color: #7e88a0; font-size: 12px; text-align: center; margin: 8px 0; }
+
+.list { margin-bottom: 8px; }
+.list .item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px; margin: 0 0 6px; border: 1px solid transparent; border-radius: 8px;
+}
+.item .nm { color: var(--fg); font-size: 12px; }
+.count { color: var(--fg2); font-size: 11px; margin-left: 4px; }
+
+/* ---------- 云 ---------- */
+
+.home-info { display: flex; flex-direction: column; gap: 0; }
+.home-name { color: var(--fg); font-size: 12px; }
+.ip-small { color: var(--fg2); font-size: 11px; word-break: break-all; }
+.home-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px; margin: 0 0 6px; background: #1f2637; border-radius: 8px;
+}
+
+/* ---------- 链接 ---------- */
+
+.links { list-style: none; padding: 0; margin: 0; }
+.links li { margin: 0 0 8px; }
+.links a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px;
+  background: var(--bg2); border-radius: 8px;
+  color: var(--fg); text-decoration: none;
+  border: 1px solid #2b3244;
+}
+.links a:hover { border-color: var(--line); background: #1f2637; }
+.links strong { display: block; font-size: 12px; }
+.muted { color: var(--fg2); font-size: 11px; }
+
+.ico { flex: none; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2a1a0f; font-weight: 700; }
+.ico::after { content: ""; }
+.ico { background: #ff7ac0; color: #2a0f1f; }
+.ico-dl {} {}
+</parameter>
+</invoke>
+</function>
+</parameter>
+</function>
+</parameter>
+</parameter>
+</parameter>
+</function>
+</parameter>
+</parameter>
+</parameter>
+</parameter>
+</function>
+</parameter>
+</parameter>
+</function>
+</parameter>
+</tool>
+</invoke>
+</function>
+</function>
+</function>
+</tool>
+</</think>
+
+<｜DSML｜ calls>
+<｜DSML｜ invoke name="delete">
+<｜DSML｜ parameter name="file_paths">["A:\\ESP32软件开发\\browser-extension\\pop"]
+.account-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 0 6px; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid rgba(127,127,127,.28); border-radius: 8px; background: transparent; cursor: pointer; }
+.item b { font-weight: 600; }

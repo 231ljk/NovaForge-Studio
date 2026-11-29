@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "NovaForge 设备助手",
+  "version": "1.0.0",
+  "description": "扫描局域网 NovaForge 设备、查看状态、控制输出引脚；登录 NovaForge 账号查看家庭通讯录与 Home Assistant 地址。",
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "NovaForge 设备助手",
+    "default_popup": "popup.html"
+  }
+}
