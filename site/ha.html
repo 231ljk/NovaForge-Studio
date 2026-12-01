@@ -11,27 +11,27 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261121">
+<link rel="stylesheet" href="assets/chrome.css?v=20261201">
 </head>
 <body>
 
-<header class="topbar" id="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="index.html" aria-label="NovaForge 首页">
-      <span class="brand-badge">NF</span>
-      <span class="brand-name">NovaForge</span>
+<header class="nf-topbar">
+  <div class="nf-topbar-inner">
+    <a class="nf-brand" href="index.html" aria-label="NovaForge 开放平台">
+      <span class="nf-badge">NF</span>
+      <span class="nf-brand-name">NovaForge</span>
     </a>
-    <nav class="nav" id="nav">
-      <a href="skills.html">技能库</a>
-      <a href="index.html#download">下载</a>
-      <a href="ha.html">HA 集成</a>
-      <a href="mcp.html">MCP 服务</a>
+    <nav class="nf-nav" aria-label="主导航">
+      <a href="index.html">开放平台</a>
+      <a href="download.html#download">下载</a>
+      <a href="download.html#features">功能</a>
+      <a href="ha.html" aria-current="page">HA 集成</a>
       <a href="extension.html">浏览器插件</a>
-      <a href="index.html#features">功能</a>
-      <a href="index.html#faq">常见问题</a>
+      <a href="mcp.html">MCP 服务</a>
+      <a href="skills.html">技能库</a>
+      <a href="download.html#faq">常见问题</a>
     </nav>
-    <div class="topbar-actions">
-      <a class="btn btn-ghost btn-sm" href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">GitHub 仓库</a>
-    </div>
+    <div class="nf-actions"><a class="nf-btn" href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </header>
 
@@ -195,12 +195,23 @@
 
 </main>
 
-<footer class="section" id="footer">
-  <div class="wrap">
-    <p>NovaForge · <a href="index.html">返回首页</a> · <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a> · <a href="extension.html">浏览器插件</a> · <a href="privacy.html">隐私政策</a> · <a href="terms.html">服务条款</a></p>
+<footer class="nf-foot">
+  <div class="nf-foot-inner">
+    <span class="nf-copy">© 2026 NovaForge · 开放平台</span>
+    <a href="index.html">开放平台</a>
+    <a href="download.html">下载</a>
+    <a href="ha.html">HA 集成</a>
+    <a href="extension.html">浏览器插件</a>
+    <a href="mcp.html">MCP 服务</a>
+    <a href="skills.html">技能库</a>
+    <a href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">novaforge-mcp</a>
+    <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="terms.html">服务条款</a>
   </div>
 </footer>
 
 <script src="assets/app.js?v=20261121"></script>
+<script src="assets/chrome.js?v=20261201" defer></script>
 </body>
 </html>

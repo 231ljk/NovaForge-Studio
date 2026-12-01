@@ -121,26 +121,28 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
+<link rel="stylesheet" href="assets/chrome.css?v=20261201">
+<link rel="stylesheet" href="assets/doc-picker.css?v=20261201">
 </head>
 <body>
 
-<header class="topbar" id="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="index.html" aria-label="NovaForge 首页">
-      <span class="brand-badge">NF</span>
-      <span class="brand-name">NovaForge</span>
+<header class="nf-topbar">
+  <div class="nf-topbar-inner">
+    <a class="nf-brand" href="index.html" aria-label="NovaForge 开放平台">
+      <span class="nf-badge">NF</span>
+      <span class="nf-brand-name">NovaForge</span>
     </a>
-    <nav class="nav" id="nav">
-      <a href="skills.html">技能库</a>
-      <a href="mcp.html">MCP 服务</a>
-      <a href="skills.html#use">如何调用</a>
-      <a href="skills.html#write">写新技能</a>
+    <nav class="nf-nav" aria-label="主导航">
+      <a href="index.html">开放平台</a>
+      <a href="download.html#download">下载</a>
+      <a href="download.html#features">功能</a>
       <a href="ha.html">HA 集成</a>
-      <a href="index.html#download">下载</a>
+      <a href="extension.html">浏览器插件</a>
+      <a href="mcp.html">MCP 服务</a>
+      <a href="skills.html" aria-current="page">技能库</a>
+      <a href="download.html#faq">常见问题</a>
     </nav>
-    <div class="topbar-actions">
-      <a class="btn btn-ghost btn-sm" href="https://github.com/231ljk/novaforge-mcp/tree/main/skills" target="_blank" rel="noopener">GitHub 技能库</a>
-    </div>
+    <div class="nf-actions"><a class="nf-btn" href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </header>
 
@@ -216,52 +218,59 @@ tags: [mcp, json-rpc, python, tool-server, stdio, http]
     <div class="wrap doc">
       <div class="section-head">
         <h2>当前技能清单</h2>
-        <p>7 个技能覆盖 NovaForge 的全部工程链路，全部随仓库发布，版本与 MCP 服务同步。</p>
+        <p>左侧列表选技能，右侧看它的用途、标签与调用方式。7 个技能覆盖 NovaForge 的全部工程链路，版本与 MCP 服务同步。</p>
       </div>
       <div class="skill-grid">
-        <div class="skill-card">
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-mcp-server</span>
           <h3>MCP 服务端开发</h3>
           <p>新增 JSON-RPC 工具、双传输、沙箱与白名单、冒烟测试、客户端接入排错。</p>
           <div class="tags"><span>mcp</span><span>json-rpc</span><span>python</span></div>
         </div>
-        <div class="skill-card">
+      <div class="picker" data-picker data-picker-title="选择技能">
+        <aside class="picker-list" data-picker-list aria-label="选择技能"></aside>
+        <div class="picker-panels">
+
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-ha-integration</span>
           <h3>Home Assistant 集成</h3>
           <p>config flow、coordinator、实体唯一 ID 与设备注册、HACS 发布、版本迁移。</p>
           <div class="tags"><span>home-assistant</span><span>hacs</span></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-esp32-firmware</span>
           <h3>ESP32 固件</h3>
           <p>PlatformIO 工程、mDNS 自动发现（无需 MQTT Broker）、配网、OTA、烧录排障。</p>
           <div class="tags"><span>esp32</span><span>platformio</span><span>ota</span></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-android-build</span>
           <h3>安卓构建与签名</h3>
           <p>Chaquopy 打包 pip 的 5 类报错、Gradle 内存降配、lint 联网失败、apksigner 校验。</p>
           <div class="tags"><span>android</span><span>gradle</span><span>apk</span></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-site-maintain</span>
           <h3>官网维护</h3>
           <p>新增页面与导航三处同步、下载直链与 SHA-256、双仓库地区路由、Pages 部署核验。</p>
           <div class="tags"><span>github-pages</span><span>static-site</span></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-client-setup</span>
           <h3>任意客户端接入</h3>
           <p>9 类客户端的配置文件位置、配置形态与排错顺序，一份标准 JSON 改两个路径即可。</p>
           <div class="tags"><span>mcp</span><span>client</span><span>configuration</span></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card picker-panel" data-picker-panel>
           <span class="name">novaforge-brand</span>
           <h3>品牌与文案</h3>
           <p>配色与字体、版式尺度、语气规则、页面结构模板、文案自检清单。</p>
           <div class="tags"><span>brand</span><span>design</span><span>copywriting</span></div>
         </div>
       </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -384,12 +393,24 @@ set NOVAFORGE_SKILLS_DIR=D:\NovaForge\skills</code></pre>
 
 </main>
 
-<footer class="section" id="footer">
-  <div class="wrap">
-    <p>NovaForge · <a href="index.html">返回首页</a> · <a href="mcp.html">MCP 服务</a> · <a href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">novaforge-mcp</a> · <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a> · <a href="extension.html">浏览器插件</a> · <a href="privacy.html">隐私政策</a> · <a href="terms.html">服务条款</a></p>
+<footer class="nf-foot">
+  <div class="nf-foot-inner">
+    <span class="nf-copy">© 2026 NovaForge · 开放平台</span>
+    <a href="index.html">开放平台</a>
+    <a href="download.html">下载</a>
+    <a href="ha.html">HA 集成</a>
+    <a href="extension.html">浏览器插件</a>
+    <a href="mcp.html">MCP 服务</a>
+    <a href="skills.html">技能库</a>
+    <a href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">novaforge-mcp</a>
+    <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="terms.html">服务条款</a>
   </div>
 </footer>
 
 <script src="assets/app.js?v=20261201"></script>
+<script src="assets/chrome.js?v=20261201" defer></script>
+<script src="assets/doc-picker.js?v=20261201" defer></script>
 </body>
 </html>

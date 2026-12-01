@@ -125,28 +125,28 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
+<link rel="stylesheet" href="assets/chrome.css?v=20261201">
+<link rel="stylesheet" href="assets/doc-picker.css?v=20261201">
 </head>
 <body>
 
-<header class="topbar" id="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="index.html" aria-label="NovaForge 首页">
-      <span class="brand-badge">NF</span>
-      <span class="brand-name">NovaForge</span>
+<header class="nf-topbar">
+  <div class="nf-topbar-inner">
+    <a class="nf-brand" href="index.html" aria-label="NovaForge 开放平台">
+      <span class="nf-badge">NF</span>
+      <span class="nf-brand-name">NovaForge</span>
     </a>
-    <nav class="nav" id="nav">
-      <a href="skills.html">技能库</a>
-      <a href="mcp.html">MCP 服务</a>
-      <a href="mcp.html#clients">客户端配置</a>
-      <a href="mcp.html#tools">工具</a>
-      <a href="mcp.html#security">安全</a>
-      <a href="skills.html#api">技能接口</a>
+    <nav class="nf-nav" aria-label="主导航">
+      <a href="index.html">开放平台</a>
+      <a href="download.html#download">下载</a>
+      <a href="download.html#features">功能</a>
       <a href="ha.html">HA 集成</a>
-      <a href="index.html#download">下载</a>
+      <a href="extension.html">浏览器插件</a>
+      <a href="mcp.html" aria-current="page">MCP 服务</a>
+      <a href="skills.html">技能库</a>
+      <a href="download.html#faq">常见问题</a>
     </nav>
-    <div class="topbar-actions">
-      <a class="btn btn-ghost btn-sm" href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">GitHub 仓库</a>
-    </div>
+    <div class="nf-actions"><a class="nf-btn" href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </header>
 
@@ -191,20 +191,49 @@ document.addEventListener('DOMContentLoaded', function () {
   <section class="section" id="quickstart">
     <div class="wrap doc">
       <div class="section-head">
-        <h2>先装好，再配置</h2>
-        <p>仓库拷到本机任意目录，接下来所有客户端配置都只改两个路径值。</p>
+        <h2>怎么接入</h2>
+        <p>两种接法，按场景选一种。默认用远程：服务端在 NovaForge 托管的服务器上跑，客户端不下载任何文件，只填一个 URL。只有要改服务端代码时才走本地自托管。</p>
       </div>
-      <div class="code-card">
+      <div class="picker" data-picker data-picker-title="选择接入方式">
+        <aside class="picker-list" data-picker-list aria-label="选择接入方式"></aside>
+        <div class="picker-panels">
+          <div class="client-card picker-panel" data-picker-panel data-key="remote">
+            <div class="client-head"><span class="idx">A</span><h3>远程服务（推荐）</h3><span class="client-tag" data-picker-meta>零安装 · 只填 URL</span></div>
+            <p>服务端、工具、技能库全部在服务器上执行。本机不需要 clone 仓库、不需要 Python、不需要配 <code class="inline">PYTHONPATH</code>，客户端只保存一个远程地址。</p>
+            <div class="code-card">
+      <div class="code-card-bar"><span>远程 MCP 配置</span><button class="copy-btn" type="button" data-copy="config-remote" data-label="复制">复制</button></div>
+      <pre><code id="code-config-remote">{
+  &quot;mcpServers&quot;: {
+    &quot;novaforge&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://&lt;服务域名&gt;/mcp&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer &lt;你的访问令牌&gt;&quot; }
+    }
+  }
+}</code></pre>
+    </div>
+            <ol>
+              <li>在客户端的 MCP 设置里新建一个远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
+              <li><code class="inline">url</code> 填服务域名下的 <code class="inline">/mcp</code>，域名以部署后分配的实际地址为准</li>
+              <li><code class="inline">Authorization</code> 填服务端签发的访问令牌（公开演示可留空）</li>
+              <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 12 个工具即接入成功：9 个通用工具 + 3 个技能工具</li>
+            </ol>
+            <div class="hint">远程模式下文件类工具只作用于服务端分配给你的隔离工作区，碰不到你本机的磁盘；设备与 HA 相关工具需要你在服务端绑定自己的 Home Assistant 地址与令牌。</div>
+          </div>
+
+          <div class="client-card picker-panel" data-picker-panel data-key="selfhost">
+            <div class="client-head"><span class="idx">B</span><h3>本地自托管（可选）</h3><span class="client-tag" data-picker-meta>要改服务端代码时用</span></div>
+            <p>只有需要改工具实现、加自己的工具或离线运行时才需要。这条路要把仓库放到本机，是开发路径，不是使用者路径。</p>
+            <div class="code-card">
       <div class="code-card-bar"><span>安装与自检</span><button class="copy-btn" type="button" data-copy="install" data-label="复制">复制</button></div>
       <pre><code id="code-install">git clone https://github.com/231ljk/novaforge-mcp.git D:\tools\novaforge-mcp
 cd D:\tools\novaforge-mcp
 python -m pip install -e .        # 可选；不装也行，靠 PYTHONPATH 加载
-python tests/smoke_test.py        # 15 项冒烟测试，全 PASS 即环境就绪</code></pre>
+python tests/smoke_test.py        # 冒烟测试全 PASS 即环境就绪</code></pre>
     </div>
-
-      <h3>固定配置（复制即用）</h3>
-      <p>下面这份 JSON 就是标准形态。只有 <code class="inline">PYTHONPATH</code> 与 <code class="inline">NOVAFORGE_MCP_WORKSPACE</code> 需要改成本机真实路径。</p>
-      <div class="code-card">
+            <h3>本地 stdio 配置（复制即用）</h3>
+            <p>只有这一份 JSON，<code class="inline">PYTHONPATH</code> 与 <code class="inline">NOVAFORGE_MCP_WORKSPACE</code> 改成本机真实路径即可。</p>
+            <div class="code-card">
       <div class="code-card-bar"><span>mcpServers 标准配置</span><button class="copy-btn" type="button" data-copy="config-stdio" data-label="复制">复制</button></div>
       <pre><code id="code-config-stdio">{
   &quot;mcpServers&quot;: {
@@ -220,19 +249,20 @@ python tests/smoke_test.py        # 15 项冒烟测试，全 PASS 即环境就�
   }
 }</code></pre>
     </div>
-
-      <div class="table-wrap">
+            <div class="table-wrap">
         <table class="req-table">
           <thead><tr><th>占位符</th><th>含义</th><th>说明</th></tr></thead>
           <tbody>
             <tr><td><code class="inline">D:\tools\novaforge-mcp</code></td><td>仓库目录（<code class="inline">PYTHONPATH</code>）</td><td>必须是包含 <code class="inline">novaforge_mcp/</code> 包的那一层；已 <code class="inline">pip install -e .</code> 时可删掉这一行</td></tr>
             <tr><td><code class="inline">D:\NovaForge</code></td><td>工作区沙箱根目录</td><td>所有文件工具被限制在这里，越界直接拒绝</td></tr>
-            <tr><td><code class="inline">NOVAFORGE_MCP_ALLOW_EXEC</code></td><td><code class="inline">1</code> 开启白名单命令执行</td><td>默认 <code class="inline">0</code>；不跑构建就填 <code class="inline">0</code></td></tr>
-            <tr><td><code class="inline">command: python</code></td><td>Python 解释器</td><td>不在 PATH 时写绝对路径，如 <code class="inline">C:\...\python.exe</code></td></tr>
+            <tr><td><code class="inline">NOVAFORGE_MCP_ALLOW_EXEC</code></td><td><code class="inline">1</code> 开启白名单命令执行</td><td>默认 <code class="inline">0</code>；不跑构建就留 <code class="inline">0</code></td></tr>
           </tbody>
         </table>
       </div>
-      <div class="hint">Windows 的 JSON 里反斜杠必须写成两个 <code class="inline">\\</code>；macOS / Linux 用 <code class="inline">/</code>。改路径后建议直接跑一次 <code class="inline">python -m novaforge_mcp --describe</code> 确认能起来，再填进客户端。</div>
+            <div class="hint">Windows 的 JSON 里反斜杠要写成两个 <code class="inline">\\</code>；macOS / Linux 用 <code class="inline">/</code>。改完先跑 <code class="inline">python -m novaforge_mcp --describe</code> 确认能起来，再填进客户端。</div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -240,10 +270,10 @@ python tests/smoke_test.py        # 15 项冒烟测试，全 PASS 即环境就�
     <div class="wrap doc">
       <div class="section-head">
         <h2>各 AI 客户端怎么配</h2>
-        <p>按客户端选对应段落。所有客户端都只认两种东西：本地命令（stdio）或远程 URL（HTTP / Streamable HTTP）。</p>
+        <p>左侧列表选客户端，右侧就是该客户端该填的操作文档。服务端跑在服务器上，客户端只需要一个远程 URL；只有自托管场景才需要本地命令。</p>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">01</span><h3>Claude Code</h3><span class="client-tag">命令行 / 项目级配置</span></div>
         <p>两种方式二选一：CLI 注册进用户级，或在仓库根目录放 <code class="inline">.mcp.json</code> 走项目级。</p>
         <div class="code-card">
@@ -266,8 +296,12 @@ claude mcp list</code></pre>
         <p>项目级配置：在项目根目录建 <code class="inline">.mcp.json</code>，内容就是上面的标准配置，提交到仓库后团队共享。</p>
         <div class="hint">Windows 下 <code class="inline">command</code> 若是 <code class="inline">npx</code> / <code class="inline">uvx</code> 这类 <code class="inline">.cmd</code> 脚本，要用 <code class="inline">cmd /c</code> 包一层；本服务端直接用 <code class="inline">python.exe</code>，不受此限制。</div>
       </div>
+      <div class="picker" data-picker data-picker-title="选择客户端">
+        <aside class="picker-list" data-picker-list aria-label="选择客户端"></aside>
+        <div class="picker-panels">
 
-      <div class="client-card">
+
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">02</span><h3>Claude Desktop</h3><span class="client-tag">桌面端 · 需重启</span></div>
         <ol>
           <li>打开配置文件 <code class="inline">%APPDATA%\Claude\claude_desktop_config.json</code>（macOS 为 <code class="inline">~/Library/Application Support/Claude/claude_desktop_config.json</code>）</li>
@@ -277,17 +311,17 @@ claude mcp list</code></pre>
         </ol>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">03</span><h3>Cursor</h3><span class="client-tag">桌面端 · 全局 / 项目级</span></div>
         <p>全局配置 <code class="inline">~/.cursor/mcp.json</code>，项目级配置 <code class="inline">&lt;项目&gt;/.cursor/mcp.json</code>，结构仍是同一份 <code class="inline">mcpServers</code>。改完到 Settings → MCP 刷新，列表出现 <code class="inline">novaforge</code> 即可。</p>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">04</span><h3>VS Code 系插件</h3><span class="client-tag">Cline / Roo Code / Continue</span></div>
         <p>在插件的 MCP 设置文件（Cline 为 <code class="inline">cline_mcp_settings.json</code>）里加同一段 <code class="inline">mcpServers</code>，保存后插件自动重连。Continue 用 <code class="inline">config.json</code> 的 <code class="inline">mcpServers</code> 数组，字段与标准配置一一对应。</p>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">05</span><h3>ChatGPT</h3><span class="client-tag">远程连接器 · 需公网 HTTPS</span></div>
         <p>ChatGPT 只接受公网可达的远程 MCP，不能直连 <code class="inline">127.0.0.1</code>。本机起 HTTP 传输后，用隧道暴露成 HTTPS。</p>
         <div class="code-card">
@@ -313,7 +347,7 @@ frpc -c frpc.ini
         <div class="hint">公网暴露务必设访问令牌，否则任何拿到 URL 的人都能调用你工作区的文件工具与设备控制。</div>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">06</span><h3>豆包</h3><span class="client-tag">国内客户端</span></div>
         <p>豆包 App 与网页版目前没有面向用户的自定义 MCP 入口，无法直接填命令或 URL。可行路径是用支持 MCP 的宿主客户端接入本服务端，模型侧继续选豆包系列：</p>
         <ul>
@@ -322,7 +356,7 @@ frpc -c frpc.ini
         </ul>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">07</span><h3>Marvis（腾讯 Marvis）</h3><span class="client-tag">显式 config 注册</span></div>
         <p>Marvis 用显式 config 注册私有服务端，字段比通用格式多一个 <code class="inline">cwd</code>。注册后状态应为 <code class="inline">authenticated</code>，工具数 9。</p>
         <div class="code-card">
@@ -341,7 +375,7 @@ frpc -c frpc.ini
     </div>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">08</span><h3>微信开发者工具</h3><span class="client-tag">AI 助手 · 小程序开发</span></div>
         <ol>
           <li>在小程序 AI 面板的 MCP 设置里添加自定义服务端（具体入口以当前版本界面为准）</li>
@@ -367,7 +401,7 @@ frpc -c frpc.ini
         <div class="hint">若当前版本只支持在项目配置文件中声明 MCP 服务端，直接把这个 JSON 结构写进去即可，字段与标准配置一致。</div>
       </div>
 
-      <div class="client-card">
+      <div class="client-card picker-panel" data-picker-panel>
         <div class="client-head"><span class="idx">09</span><h3>其它客户端 / 自研 Agent</h3><span class="client-tag">直接用协议</span></div>
         <p>只要支持 MCP，二选一：本地用 <code class="inline">command</code> + <code class="inline">args</code> + <code class="inline">env</code>；远程用 <code class="inline">http://&lt;host&gt;:&lt;port&gt;/mcp</code>。自研客户端可直接发 JSON-RPC。</p>
         <div class="code-card">
@@ -403,6 +437,9 @@ python -m novaforge_mcp --transport http --host 0.0.0.0 --port 8737
 python -m novaforge_mcp --describe</code></pre>
     </div>
       </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -510,12 +547,24 @@ python -m novaforge_mcp --describe</code></pre>
 
 </main>
 
-<footer class="section" id="footer">
-  <div class="wrap">
-    <p>NovaForge · <a href="index.html">返回首页</a> · <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a> · <a href="skills.html">技能库</a> · <a href="extension.html">浏览器插件</a> · <a href="privacy.html">隐私政策</a> · <a href="terms.html">服务条款</a></p>
+<footer class="nf-foot">
+  <div class="nf-foot-inner">
+    <span class="nf-copy">© 2026 NovaForge · 开放平台</span>
+    <a href="index.html">开放平台</a>
+    <a href="download.html">下载</a>
+    <a href="ha.html">HA 集成</a>
+    <a href="extension.html">浏览器插件</a>
+    <a href="mcp.html">MCP 服务</a>
+    <a href="skills.html">技能库</a>
+    <a href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">novaforge-mcp</a>
+    <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="terms.html">服务条款</a>
   </div>
 </footer>
 
 <script src="assets/app.js?v=20261121"></script>
+<script src="assets/chrome.js?v=20261201" defer></script>
+<script src="assets/doc-picker.js?v=20261201" defer></script>
 </body>
 </html>

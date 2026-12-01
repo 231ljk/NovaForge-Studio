@@ -11,33 +11,27 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/chrome.css?v=20261201">
 </head>
 <body>
 
-<header class="topbar" id="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#top" aria-label="NovaForge 首页" data-i18n-attr="aria-label:brand.aria">
-      <span class="brand-badge">NF</span>
-      <span class="brand-name">NovaForge</span>
+<header class="nf-topbar">
+  <div class="nf-topbar-inner">
+    <a class="nf-brand" href="index.html" aria-label="NovaForge 开放平台">
+      <span class="nf-badge">NF</span>
+      <span class="nf-brand-name">NovaForge</span>
     </a>
-
-    <nav class="nav" id="nav">
-      <a href="index.html" data-i18n="nav.portal">开放平台</a>
-      <a href="#download" data-i18n="nav.download">下载</a>
-      <a href="#features" data-i18n="nav.features">功能</a>
-      <a href="#requirements" data-i18n="nav.requirements">系统要求</a>
-      <a href="ha.html" data-i18n="nav.ha">HA 集成</a>
-      <a href="extension.html" data-i18n="nav.extension">浏览器插件</a>
-      <a href="#faq" data-i18n="nav.faq">常见问题</a>
+    <nav class="nf-nav" aria-label="主导航">
+      <a href="index.html">开放平台</a>
+      <a href="download.html#download" aria-current="page">下载</a>
+      <a href="download.html#features">功能</a>
+      <a href="ha.html">HA 集成</a>
+      <a href="extension.html">浏览器插件</a>
+      <a href="mcp.html">MCP 服务</a>
+      <a href="skills.html">技能库</a>
+      <a href="download.html#faq">常见问题</a>
     </nav>
-
-    <div class="topbar-actions">
-      <a class="btn btn-ghost btn-sm" href="app/" data-i18n="nav.webapp">打开网页版</a>
-      <button class="lang-toggle" id="langToggle" type="button" aria-label="切换到英文" data-i18n-attr="aria-label:lang.aria">EN</button>
-      <button class="nav-toggle" id="navToggle" aria-label="展开菜单" aria-expanded="false" aria-controls="nav" data-i18n-attr="aria-label:nav.menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+    <div class="nf-actions"><a class="nf-btn" href="app/">打开网页版</a><button class="nf-lang" id="langToggle" type="button">EN</button></div>
   </div>
 </header>
 
@@ -671,39 +665,25 @@
 
 </main>
 
-<footer class="footer">
-  <div class="wrap footer-inner">
-    <div class="footer-brand">
-      <span class="brand-badge">NF</span>
-      <div>
-        <p class="footer-name">NovaForge</p>
-        <p class="footer-slogan" data-i18n="footer.slogan">Flash 烧录 · Studio AI 编程 · 网页版</p>
-      </div>
-    </div>
-    <div class="footer-links">
-      <a href="#download" data-i18n="footer.download">下载</a>
-      <a href="app/" data-i18n="footer.webapp">网页版</a>
-      <a href="#features" data-i18n="footer.features">功能</a>
-      <a href="#faq" data-i18n="footer.faq">常见问题</a>
-      <a href="privacy.html" data-i18n="footer.privacy">隐私政策</a>
-      <a href="terms.html" data-i18n="footer.terms">用户协议</a>
-      <a href="https://github.com/231ljk/NovaForge-Studio" id="repoLink" rel="noopener" data-repo-page data-i18n="footer.repo">代码仓库</a>
-    </div>
-  </div>
-  <p class="footer-wordmark" aria-hidden="true">NovaForge</p>
-  <div class="wrap footer-bottom">
-    <div class="mirror-status" id="mirrorStatus">
-      <span class="mirror-label" data-i18n="mirror.label">下载线路</span>
-      <span class="mirror-badge" id="mirrorBadge">…</span>
-      <span class="mirror-tip" id="mirrorTip" data-i18n="mirror.detecting">正在自动检测所在地区…</span>
-    </div>
-    <p>© <span id="year">2026</span> <span data-i18n="footer.rights">NovaForge · 保留所有权利</span></p>
-    <p class="footer-note" data-i18n="footer.icp">ICP 备案号待备案完成后展示</p>
+<footer class="nf-foot">
+  <div class="nf-foot-inner">
+    <span class="nf-copy">© 2026 NovaForge · 开放平台</span>
+    <a href="index.html">开放平台</a>
+    <a href="download.html">下载</a>
+    <a href="ha.html">HA 集成</a>
+    <a href="extension.html">浏览器插件</a>
+    <a href="mcp.html">MCP 服务</a>
+    <a href="skills.html">技能库</a>
+    <a href="https://github.com/231ljk/novaforge-mcp" target="_blank" rel="noopener">novaforge-mcp</a>
+    <a href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">ha-novaforg</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="terms.html">服务条款</a>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/chrome.js?v=20261201" defer></script>
 </body>
 </html>
