@@ -206,19 +206,19 @@ document.addEventListener('DOMContentLoaded', function () {
   &quot;mcpServers&quot;: {
     &quot;novaforge&quot;: {
       &quot;type&quot;: &quot;http&quot;,
-      &quot;url&quot;: &quot;https://&lt;服务域名&gt;/mcp&quot;,
-      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer &lt;你的访问令牌&gt;&quot; }
+      &quot;url&quot;: &quot;https://novaforge-mcp.deno.dev/mcp&quot;,
+      &quot;headers&quot;: { &quot;Accept&quot;: &quot;application/json, text/event-stream&quot; }
     }
   }
 }</code></pre>
     </div>
             <ol>
-              <li>在客户端的 MCP 设置里新建一个远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
-              <li><code class="inline">url</code> 填服务域名下的 <code class="inline">/mcp</code>，域名以部署后分配的实际地址为准</li>
-              <li><code class="inline">Authorization</code> 填服务端签发的访问令牌（公开演示可留空）</li>
-              <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 12 个工具即接入成功：9 个通用工具 + 3 个技能工具</li>
+              <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
+              <li><code class="inline">url</code> 填 <code class="inline">https://novaforge-mcp.deno.dev/mcp</code></li>
+              <li>保存后拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> / <code class="inline">docs.list</code> 即接入成功</li>
+              <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
             </ol>
-            <div class="hint">远程模式下文件类工具只作用于服务端分配给你的隔离工作区，碰不到你本机的磁盘；设备与 HA 相关工具需要你在服务端绑定自己的 Home Assistant 地址与令牌。</div>
+            <div class="hint">远程端点是只读服务：技能库与接入文档都在服务器上，内容跟随仓库更新，客户端不用升级、不用同步任何文件。写文件、跑命令、控设备、调 HA 这些必须碰宿主机的能力不在远程端点上，只有需要时才走右边的本地自托管。</div>
           </div>
 
           <div class="client-card picker-panel" data-picker-panel data-key="selfhost">
