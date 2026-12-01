@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <link rel="stylesheet" href="assets/chrome.css?v=20261201">
-<link rel="stylesheet" href="assets/doc-picker.css?v=20261201">
+<link rel="stylesheet" href="assets/docsel.css?v=20261202">
 </head>
 <body>
 
@@ -215,66 +215,101 @@ tags: [mcp, json-rpc, python, tool-server, stdio, http]
   </section>
 
   <section class="section" id="list">
-    <div class="wrap doc">
-      <div class="section-head">
-        <h2>当前技能清单</h2>
-        <p>左侧列表选技能，右侧看它的用途、标签与调用方式。7 个技能覆盖 NovaForge 的全部工程链路，版本与 MCP 服务同步。</p>
-      </div>
-      <div class="skill-grid">
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-mcp-server</span>
-          <h3>MCP 服务端开发</h3>
-          <p>新增 JSON-RPC 工具、双传输、沙箱与白名单、冒烟测试、客户端接入排错。</p>
-          <div class="tags"><span>mcp</span><span>json-rpc</span><span>python</span></div>
-        </div>
-      <div class="picker" data-picker data-picker-title="选择技能">
-        <aside class="picker-list" data-picker-list aria-label="选择技能"></aside>
-        <div class="picker-panels">
-
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-ha-integration</span>
-          <h3>Home Assistant 集成</h3>
-          <p>config flow、coordinator、实体唯一 ID 与设备注册、HACS 发布、版本迁移。</p>
-          <div class="tags"><span>home-assistant</span><span>hacs</span></div>
-        </div>
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-esp32-firmware</span>
-          <h3>ESP32 固件</h3>
-          <p>PlatformIO 工程、mDNS 自动发现（无需 MQTT Broker）、配网、OTA、烧录排障。</p>
-          <div class="tags"><span>esp32</span><span>platformio</span><span>ota</span></div>
-        </div>
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-android-build</span>
-          <h3>安卓构建与签名</h3>
-          <p>Chaquopy 打包 pip 的 5 类报错、Gradle 内存降配、lint 联网失败、apksigner 校验。</p>
-          <div class="tags"><span>android</span><span>gradle</span><span>apk</span></div>
-        </div>
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-site-maintain</span>
-          <h3>官网维护</h3>
-          <p>新增页面与导航三处同步、下载直链与 SHA-256、双仓库地区路由、Pages 部署核验。</p>
-          <div class="tags"><span>github-pages</span><span>static-site</span></div>
-        </div>
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-client-setup</span>
-          <h3>任意客户端接入</h3>
-          <p>9 类客户端的配置文件位置、配置形态与排错顺序，一份标准 JSON 改两个路径即可。</p>
-          <div class="tags"><span>mcp</span><span>client</span><span>configuration</span></div>
-        </div>
-        <div class="skill-card picker-panel" data-picker-panel>
-          <span class="name">novaforge-brand</span>
-          <h3>品牌与文案</h3>
-          <p>配色与字体、版式尺度、语气规则、页面结构模板、文案自检清单。</p>
-          <div class="tags"><span>brand</span><span>design</span><span>copywriting</span></div>
-        </div>
-      </div>
-        </div>
-      </div>
-
+  <div class="wrap doc">
+    <div class="section-head">
+      <h2>当前技能清单</h2>
+      <p>点 Skill 下拉选一个技能，下面是它的用途、标签和读取方式。7 个技能覆盖 NovaForge 的全部工程链路。</p>
     </div>
-  </section>
+<div class="docsel" id="skill" data-docsel data-docsel-label="Skill" data-default="novaforge-mcp-server">
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-mcp-server" data-name="MCP 服务端开发" data-icon="M" data-tag="开发 · JSON-RPC">
+<div class="ds-head"><h3>MCP 服务端开发</h3><span class="ds-tag">开发 · JSON-RPC</span></div>
+<p>新增 JSON-RPC 工具、双传输、沙箱与命令白名单、冒烟测试、客户端接入排错。</p>
+<div class="tags"><span>mcp</span><span>json-rpc</span><span>python</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-e-mcp-server" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk-e-mcp-server">skill.get(name="novaforge-mcp-server")
 
-  <section class="section" id="use">
+# 或直接读资源：skill://novaforge-mcp-server/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-mcp-server/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-ha-integration" data-name="Home Assistant 集成" data-icon="H" data-tag="集成 · HACS">
+<div class="ds-head"><h3>Home Assistant 集成</h3><span class="ds-tag">集成 · HACS</span></div>
+<p>config flow、coordinator、实体唯一 ID 与设备注册、HACS 发布、版本迁移。</p>
+<div class="tags"><span>home-assistant</span><span>hacs</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk--integration" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk--integration">skill.get(name="novaforge-ha-integration")
+
+# 或直接读资源：skill://novaforge-ha-integration/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-ha-integration/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-esp32-firmware" data-name="ESP32 固件" data-icon="E" data-tag="固件 · PlatformIO">
+<div class="ds-head"><h3>ESP32 固件</h3><span class="ds-tag">固件 · PlatformIO</span></div>
+<p>PlatformIO 工程、mDNS 自动发现（无需 MQTT Broker）、配网、OTA、烧录排障。</p>
+<div class="tags"><span>esp32</span><span>platformio</span><span>ota</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-p32-firmware" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk-p32-firmware">skill.get(name="novaforge-esp32-firmware")
+
+# 或直接读资源：skill://novaforge-esp32-firmware/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-esp32-firmware/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-android-build" data-name="安卓构建" data-icon="A" data-tag="构建 · Chaquopy">
+<div class="ds-head"><h3>安卓构建</h3><span class="ds-tag">构建 · Chaquopy</span></div>
+<p>Chaquopy 集成、ABI 与签名、Gradle 内存限制、APK 产物核对。</p>
+<div class="tags"><span>android</span><span>gradle</span><span>apk</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-ndroid-build" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk-ndroid-build">skill.get(name="novaforge-android-build")
+
+# 或直接读资源：skill://novaforge-android-build/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-android-build/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-site-maintain" data-name="官网维护" data-icon="W" data-tag="站点 · Pages">
+<div class="ds-head"><h3>官网维护</h3><span class="ds-tag">站点 · Pages</span></div>
+<p>静态站点结构、双仓库线路切换、i18n、Pages 部署与线上核验。</p>
+<div class="tags"><span>github-pages</span><span>static-site</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-ite-maintain" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk-ite-maintain">skill.get(name="novaforge-site-maintain")
+
+# 或直接读资源：skill://novaforge-site-maintain/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-site-maintain/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-client-setup" data-name="客户端接入" data-icon="C" data-tag="接入 · 多端">
+<div class="ds-head"><h3>客户端接入</h3><span class="ds-tag">接入 · 多端</span></div>
+<p>各类 AI 客户端填 URL 还是填命令、鉴权、常见连不上问题排查。</p>
+<div class="tags"><span>mcp-client</span><span>setup</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-client-setup" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk-client-setup">skill.get(name="novaforge-client-setup")
+
+# 或直接读资源：skill://novaforge-client-setup/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-client-setup/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-brand" data-name="品牌规范" data-icon="B" data-tag="设计 · 视觉">
+<div class="ds-head"><h3>品牌规范</h3><span class="ds-tag">设计 · 视觉</span></div>
+<p>配色、字体、语气、Logo 用法与禁止事项，所有对外材料统一口径。</p>
+<div class="tags"><span>brand</span><span>visual</span></div>
+<div class="code-card">
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-aforge-brand" data-label="å¤å¶">å¤å¶</button></div>
+  <pre><code id="code-sk-aforge-brand">skill.get(name="novaforge-brand")
+
+# 或直接读资源：skill://novaforge-brand/SKILL.md</code></pre>
+</div>
+<p>完整正文在 <code class="inline">skill://novaforge-brand/SKILL.md</code>，远程端点与本地自托管读到的是同一份。</p>
+</div>
+</div>
+  </div>
+</section>
+
+<section class="section" id="use">
     <div class="wrap doc">
       <div class="section-head">
         <h2>三种用法，覆盖所有 AI</h2>
@@ -411,6 +446,6 @@ set NOVAFORGE_SKILLS_DIR=D:\NovaForge\skills</code></pre>
 
 <script src="assets/app.js?v=20261201"></script>
 <script src="assets/chrome.js?v=20261201" defer></script>
-<script src="assets/doc-picker.js?v=20261201" defer></script>
+<script src="assets/docsel.js?v=20261202" defer></script>
 </body>
 </html>
