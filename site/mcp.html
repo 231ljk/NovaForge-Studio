@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NovaForge MCP 服务 — 各 AI 客户端配置指南</title>
-<meta name="description" content="NovaForge MCP 服务端配置指南：Claude Code、Claude Desktop、Cursor、VS Code 插件、ChatGPT 连接器、豆包、Marvis、微信开发者工具等 AI 客户端如何接入自研 MCP 服务，附可复制的固定 JSON 配置。">
+<meta name="description" content="NovaForge MCP 服务配置指南：服务端常驻云端，客户端不装任何运行时。Claude Code、Claude Desktop、Cursor、VS Code、ChatGPT 连接器、豆包、Marvis、微信开发者工具等只填账号或一个 HTTPS 地址即可接入。">
 <meta name="theme-color" content="#008a7f">
 <meta property="og:title" content="NovaForge MCP 服务">
 <meta property="og:description" content="一份固定 JSON，把自研 MCP 服务接入全部 AI 客户端：沙箱工作区、脚手架、白名单构建、HA 设备控制">
@@ -155,30 +155,31 @@ document.addEventListener('DOMContentLoaded', function () {
   <section class="section" id="hero">
     <div class="wrap">
       <div class="section-head">
-        <span class="pill"><span class="dot"></span>MCP 2025-06-18 · 零第三方依赖</span>
+        <span class="pill"><span class="dot"></span>MCP 2025-06-18 · 云端托管 · 零第三方依赖</span>
         <h1>NovaForge MCP 服务</h1>
-        <p>把自研 MCP 服务端装进任何支持 MCP 的 AI 客户端：让 AI 在沙箱工作区里写代码、生成脚手架、跑白名单构建命令、检索项目文档，并通过 Home Assistant 读写设备状态。一份固定 JSON 配置，全部客户端通用。</p>
+        <p>服务端常驻云端，任何支持 MCP 的 AI 客户端连一次地址就能用：让 AI 在云端工作区里写代码、生成脚手架、跑白名单构建命令、检索项目文档与技能，并通过 Home Assistant 读写设备状态。客户端不装运行时、不保存服务端文件。</p>
         <div class="doc-nav">
           <a href="#quickstart">固定配置</a>
           <a href="#clients">客户端配置</a>
           <a href="#tools">工具清单</a>
-          <a href="#env">环境变量</a>
+          <a href="#env">实例配置</a>
           <a href="#security">安全模型</a>
+          <a href="#identity">账号与 AI 身份</a>
           <a href="#faq">常见问题</a>
         </div>
       </div>
       <div class="feature-grid">
         <div class="feature">
-          <h3>零依赖</h3>
-          <p>纯 Python 标准库实现 JSON-RPC 2.0，不装 httpx / uvicorn / starlette，离线环境也能跑。</p>
+          <h3>云端常驻</h3>
+          <p>服务端跑在托管平台上，7×24 在线。客户端不装 Python、不落任何服务端文件，只连一个地址。</p>
         </div>
         <div class="feature">
-          <h3>双传输</h3>
-          <p>stdio 供桌面客户端直连；Streamable HTTP（POST /mcp）供远程、容器与连接器接入。</p>
+          <h3>单一入口</h3>
+          <p>桌面端、网页端、IDE、连接器用的是同一个 HTTPS 地址（POST /mcp），换客户端不用换服务。</p>
         </div>
         <div class="feature">
-          <h3>9 个工具</h3>
-          <p>工作区读写、脚手架生成、白名单命令、HA 设备读写、文档全文检索。</p>
+          <h3>12 个工具</h3>
+          <p>技能检索、工作区读写、脚手架生成、白名单命令、HA 设备读写，按实例配置开放。</p>
         </div>
         <div class="feature">
           <h3>默认安全</h3>
@@ -193,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="section-head">
       <h2>怎么接入</h2>
       <p>默认走远程：服务端在托管平台上跑，客户端只填一个 URL。展开右侧下拉切换接入方式。</p>
-      <p class="hint">远程域名需要你先在 Deno Deploy 控制台建一次项目（入口 <code class="inline">deploy/deno/main.ts</code>、分支 <code class="inline">main</code>），拿到形如 <code class="inline">&lt;project&gt;.&lt;org&gt;.deno.net</code> 的地址后，把下面配置里的占位域名替换掉即可，服务端代码已经在仓库里。</p>
+      <p class="hint">需要自己的域名就在云账号里建一次实例（入口 <code class="inline">deploy/deno/main.ts</code>、分支 <code class="inline">main</code>），拿到形如 <code class="inline">&lt;project&gt;.&lt;org&gt;.deno.net</code> 的地址后替换下面的占位域名；全程在云控制台操作，不碰本机。</p>
     </div>
 <div class="docsel" id="connect" data-docsel data-docsel-label="Access" data-default="remote">
 <div class="docsel-raw" data-docsel-panel data-key="remote" data-name="远程接入" data-icon="R" data-tag="推荐 · 不下载任何文件">
@@ -213,41 +214,33 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 <ol>
   <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
-  <li><code class="inline">url</code> 填 <code class="inline">https://<your-project>.deno.net/mcp</code></li>
+  <li><code class="inline">url</code> 填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
   <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> 即接入成功</li>
   <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
 </ol>
-<div class="hint">远程端点只提供技能库这类只读能力，内容直接从仓库读，仓库更新即可见。写文件、跑命令、控设备、调 HA 这些必须碰宿主机的工具不在云端。</div>
+<div class="hint">托管端点只提供技能库这类只读能力，内容直接在云端读，仓库更新即可见。写文件、跑命令、控设备、调 HA 这些接触实例资源的工具，在你自建的云端实例里按配置开放。</div>
 </div>
-<div class="docsel-raw" data-docsel-panel data-key="selfhost" data-name="本地自托管" data-icon="S" data-tag="仅调试 · 需要宿主机能力时">
-<div class="ds-head"><h3>本地自托管</h3><span class="ds-tag">仅调试 · 需要宿主机能力时</span></div>
-<p>只有两种情况需要本地跑：你要改服务端代码，或者要用 <code class="inline">code.run</code> / <code class="inline">device.*</code> / <code class="inline">ha.call_service</code> 这类必须落在这台机器上的工具。</p>
+<div class="docsel-raw" data-docsel-panel data-key="cloud" data-name="自建云端实例" data-icon="S" data-tag="独立域名 · 独立配额">
+<div class="ds-head"><h3>自建云端实例</h3><span class="ds-tag">独立域名 · 独立配额</span></div>
+<p>需要独立域名、独立配额或私有工作区时，把同一份服务端部署到你自己的云账号里。它依然跑在服务器上，客户端侧配置与托管端点完全一致——还是只填一个 URL，客户端本机不产生任何服务端文件。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>安装与自检</span><button class="copy-btn" type="button" data-copy="cfg-install" data-label="å¤å¶">å¤å¶</button></div>
-  <pre><code id="code-cfg-install">git clone https://github.com/231ljk/novaforge-mcp.git D:/tools/novaforge-mcp
-cd D:/tools/novaforge-mcp
-python -m pip install -e .
-
-# 自检：应输出 12 个工具、7 个技能
-python -m novaforge_mcp --describe</code></pre>
+  <div class="code-card-bar"><span>部署步骤（Deno Deploy 控制台）</span><button class="copy-btn" type="button" data-copy="cfg-cloud" data-label="复制">复制</button></div>
+  <pre><code id="code-cfg-cloud"># 1. 打开 https://dash.deno.com/new → Deploy from GitHub
+# 2. 授权并选择仓库：231ljk/novaforge-mcp
+# 3. Entrypoint：deploy/deno/main.ts      分支：main
+# 4. 项目 Settings → Environment Variables 里加实例配置
+NOVAFORGE_MCP_TOKEN=&lt;自定义访问令牌&gt;
+NOVAFORGE_HA_URL=
+NOVAFORGE_HA_TOKEN=
+# 5. 部署完成后自检
+curl https://&lt;project&gt;.&lt;org&gt;.deno.net/health</code></pre>
 </div>
-<div class="code-card">
-  <div class="code-card-bar"><span>stdio 配置（仅本地）</span><button class="copy-btn" type="button" data-copy="cfg-stdio" data-label="å¤å¶">å¤å¶</button></div>
-  <pre><code id="code-cfg-stdio">{
-  "mcpServers": {
-    "novaforge": {
-      "command": "python",
-      "args": ["-m", "novaforge_mcp", "--transport", "stdio"],
-      "env": {
-        "PYTHONPATH": "D:\\tools\\novaforge-mcp",
-        "NOVAFORGE_MCP_WORKSPACE": "D:\\NovaForge",
-        "NOVAFORGE_MCP_ALLOW_EXEC": "1"
-      }
-    }
-  }
-}</code></pre>
-</div>
-<div class="hint">本地模式下工作区被限制在 <code class="inline">NOVAFORGE_MCP_WORKSPACE</code> 内，<code class="inline">../</code> 逃逸与 <code class="inline">.ssh</code> / <code class="inline">.env</code> / <code class="inline">.git</code> 一律拒绝；命令走白名单，输出里的 token / password 会脱敏。</div>
+<ol>
+  <li>实例域名由平台分配，形如 <code class="inline">&lt;project&gt;.&lt;org&gt;.deno.net</code>，也可能是你绑定的自定义域名，不要照抄示例里的占位</li>
+  <li><code class="inline">/health</code> 返回 ok 说明实例已起；再让客户端拉一次 <code class="inline">tools/list</code></li>
+  <li>实例升级只动云端：仓库 <code class="inline">main</code> 分支有新提交时重新部署即可，客户端那条 URL 不变</li>
+</ol>
+<div class="hint">实例的工作区、HA 凭证都配在云端环境变量里，不写进客户端配置，也不随客户端分发。</div>
 </div>
 </div>
   </div>
@@ -274,7 +267,7 @@ claude mcp list</code></pre>
 </div>
 <div class="docsel-raw" data-docsel-panel data-key="claude-desktop" data-name="Claude Desktop" data-icon="D" data-tag="桌面端 · 改配置后重启">
 <div class="ds-head"><h3>Claude Desktop</h3><span class="ds-tag">桌面端 · 改配置后重启</span></div>
-<p>桌面端只认本地配置文件，所以这里写的是远程 URL，不是本地命令。</p>
+<p>桌面端通过配置文件接入，所以这里写的是云端 URL，不是任何本机命令。</p>
 <ol>
   <li>打开 <code class="inline">%APPDATA%\Claude\claude_desktop_config.json</code>（macOS 为 <code class="inline">~/Library/Application Support/Claude/claude_desktop_config.json</code>）</li>
   <li>把下面的 <code class="inline">mcpServers</code> 整段贴进去，保存</li>
@@ -329,14 +322,14 @@ claude mcp list</code></pre>
 </div>
 <div class="docsel-raw" data-docsel-panel data-key="chatgpt" data-name="ChatGPT" data-icon="G" data-tag="Connectors · 需公网 HTTPS">
 <div class="ds-head"><h3>ChatGPT</h3><span class="ds-tag">Connectors · 需公网 HTTPS</span></div>
-<p>Connectors 只接受公网 HTTPS 地址，所以填的是托管端点；本地 <code class="inline">127.0.0.1</code> 不接受，除非你自建隧道。</p>
+<p>Connectors 只接受公网 HTTPS 地址，所以填云端端点；实例地址本身就在公网上，不需要额外通道。</p>
 <ol>
   <li>设置 → Connectors → 新建，类型选 MCP / 远程服务</li>
-  <li>URL 填 <code class="inline">https://<your-project>.deno.net/mcp</code></li>
+  <li>URL 填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
   <li>需要鉴权时填服务端签发的令牌，公开只读端点可留空</li>
   <li>在对话里 @ 该连接器，看到技能工具可用即成功</li>
 </ol>
-<div class="hint">自建隧道仅为兼容旧入口保留；正常情况直接用上面这个公网地址，不要把服务端文件搬到你本机。</div>
+<div class="hint">地址必须是公网 HTTPS；服务端文件始终留在云端，客户端不保存副本。</div>
 </div>
 <div class="docsel-raw" data-docsel-panel data-key="doubao" data-name="豆包" data-icon="豆" data-tag="经宿主客户端接入">
 <div class="ds-head"><h3>豆包</h3><span class="ds-tag">经宿主客户端接入</span></div>
@@ -355,24 +348,25 @@ claude mcp list</code></pre>
 </div>
 <div class="hint">如果豆包后续开放自定义 MCP 入口，直接复用同一个 URL 即可，服务端不需要任何改动。</div>
 </div>
-<div class="docsel-raw" data-docsel-panel data-key="marvis" data-name="马维斯" data-icon="M" data-tag="本机已接入">
-<div class="ds-head"><h3>马维斯</h3><span class="ds-tag">本机已接入</span></div>
-<p>马维斯通过 <code class="inline">mcp_install</code> 安装远程服务，或者直接指向本地自托管实例。</p>
+<div class="docsel-raw" data-docsel-panel data-key="marvis" data-name="马维斯" data-icon="M" data-tag="云端服务 · 挂到账号">
+<div class="ds-head"><h3>马维斯</h3><span class="ds-tag">云端服务 · 挂到账号</span></div>
+<p>马维斯用 <code class="inline">mcp_install</code> 直接挂载云端服务，装完即在该账号的 AI 身份下常驻，换设备不用重装。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>远程安装</span><button class="copy-btn" type="button" data-copy="mv-cmd" data-label="å¤å¶">å¤å¶</button></div>
-  <pre><code id="code-mv-cmd"># 远程 HTTP
-mcp_install(url="https://&lt;your-project&gt;.deno.net/mcp", name="novaforge")
-
-# 本地 stdio（需要宿主机能力时）
-mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])</code></pre>
+  <pre><code id="code-mv-cmd">mcp_install(url="https://&lt;your-project&gt;.deno.net/mcp", name="novaforge")</code></pre>
 </div>
-<div class="hint">装完先调 <code class="inline">skill.list</code> 自检，返回 7 个技能说明链路正常。</div>
+<div class="hint">装完先调 <code class="inline">skill.list</code> 自检，返回 7 个技能说明链路正常；随后可直接在技能库里装单个技能。</div>
 </div>
-<div class="docsel-raw" data-docsel-panel data-key="weapp" data-name="微信小程序" data-icon="微" data-tag="小程序 / 公众号侧">
-<div class="ds-head"><h3>微信小程序</h3><span class="ds-tag">小程序 / 公众号侧</span></div>
-<p>小程序不能直连 MCP，只能走你自己的后端转发。后端拿到 MCP 的工具结果后，再按小程序协议返回。</p>
+<div class="docsel-raw" data-docsel-panel data-key="wechat-ide" data-name="微信开发者工具" data-icon="微" data-tag="IDE 侧 · 填同一个地址">
+<div class="ds-head"><h3>微信开发者工具</h3><span class="ds-tag">IDE 侧 · 填同一个地址</span></div>
+<p>微信开发者工具是小程序与小游戏的开发环境，连 MCP 的是它挂载的 AI 助手，地址与其它客户端是同一个云端端点；小程序运行时不直连 MCP，服务端令牌也不进代码包。</p>
+<ol>
+  <li>在开发者工具的 AI 助手 / 插件里找到 MCP 设置，类型选 <code class="inline">HTTP</code>，地址填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
+  <li>入口名称随版本变化；当前版本没有自定义 MCP 入口时，按下面这条走服务端转发</li>
+  <li>转发时后端带令牌请求云端端点，再把 <code class="inline">skill.get</code> 拿到的正文回给开发侧，前端只拿到结果</li>
+</ol>
 <div class="code-card">
-  <div class="code-card-bar"><span>后端转发示意</span><button class="copy-btn" type="button" data-copy="wx-cfg" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>后端转发示意</span><button class="copy-btn" type="button" data-copy="wx-cfg" data-label="复制">复制</button></div>
   <pre><code id="code-wx-cfg">POST /api/novaforge/proxy
 {
   "method": "tools/call",
@@ -381,7 +375,7 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
 
 # 后端再向 https://&lt;your-project&gt;.deno.net/mcp 发起同样的 JSON-RPC 请求</code></pre>
 </div>
-<div class="hint">小程序侧不要放服务端密钥，令牌只留在后端环境变量里。</div>
+<div class="hint">令牌只放在后端环境变量或云端实例配置里，不要写进小程序代码包——代码包会被下载和反编译。</div>
 </div>
 </div>
   </div>
@@ -391,7 +385,7 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
     <div class="wrap doc">
       <div class="section-head">
         <h2>工具清单</h2>
-        <p>服务端共 12 个工具，全部经 JSON Schema 声明。远程端点只开放其中 3 个技能工具；其余 9 个需要读写宿主机，只有本地自托管时可用。</p>
+        <p>服务端共 12 个工具，全部经 JSON Schema 声明。托管端点对外只开 3 个只读技能工具；工作区、命令、设备、HA 这 9 个工具会接触实例的文件与凭证，只在你自建的云端实例里按配置开放。</p>
       </div>
       <div class="table-wrap">
         <table class="req-table">
@@ -415,8 +409,8 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
   <section class="section" id="env">
     <div class="wrap doc">
       <div class="section-head">
-        <h2>环境变量</h2>
-        <p>除工作区外全部可选；留空即关闭对应能力。</p>
+        <h2>云端实例配置</h2>
+        <p>全部配在实例的环境变量里，客户端一项都不用配；除工作区外均可选，留空即关闭对应能力。</p>
       </div>
       <div class="table-wrap">
         <table class="req-table">
@@ -427,27 +421,19 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
             <tr><td><code class="inline">NOVAFORGE_MCP_ALLOW_DEVICE_WRITE</code></td><td><code class="inline">1</code></td><td><code class="inline">0</code> 时设备写操作只读拒绝</td></tr>
             <tr><td><code class="inline">NOVAFORGE_HA_URL</code></td><td>空</td><td>Home Assistant 地址，如 <code class="inline">http://homeassistant.local:8123</code></td></tr>
             <tr><td><code class="inline">NOVAFORGE_HA_TOKEN</code></td><td>空</td><td>HA 长期访问令牌</td></tr>
-            <tr><td><code class="inline">NOVAFORGE_MCP_HOST</code></td><td><code class="inline">127.0.0.1</code></td><td>HTTP 监听地址</td></tr>
-            <tr><td><code class="inline">NOVAFORGE_MCP_PORT</code></td><td><code class="inline">8737</code></td><td>HTTP 监听端口</td></tr>
+            <tr><td><code class="inline">NOVAFORGE_MCP_HOST</code></td><td><code class="inline">127.0.0.1</code></td><td>监听地址；托管平台自行接管，一般不用设</td></tr>
+            <tr><td><code class="inline">NOVAFORGE_MCP_PORT</code></td><td><code class="inline">8737</code></td><td>监听端口；托管平台自行接管，一般不用设</td></tr>
             <tr><td><code class="inline">NOVAFORGE_MCP_TOKEN</code></td><td>空</td><td>HTTP 传输的 Bearer 令牌，公网暴露必须设</td></tr>
           </tbody>
         </table>
       </div>
       <div class="code-card">
-      <div class="code-card-bar"><span>HTTP 模式示例配置</span><button class="copy-btn" type="button" data-copy="http-cfg" data-label="复制">复制</button></div>
-      <pre><code id="code-http-cfg">{
-  &quot;mcpServers&quot;: {
-    &quot;novaforge-http&quot;: {
-      &quot;command&quot;: &quot;python&quot;,
-      &quot;args&quot;: [&quot;-m&quot;, &quot;novaforge_mcp&quot;, &quot;--transport&quot;, &quot;http&quot;, &quot;--host&quot;, &quot;127.0.0.1&quot;, &quot;--port&quot;, &quot;8737&quot;],
-      &quot;env&quot;: {
-        &quot;PYTHONPATH&quot;: &quot;D:\\tools\\novaforge-mcp&quot;,
-        &quot;NOVAFORGE_MCP_WORKSPACE&quot;: &quot;D:\\NovaForge&quot;,
-        &quot;NOVAFORGE_MCP_TOKEN&quot;: &quot;&lt;自定义访问令牌&gt;&quot;
-      }
-    }
-  }
-}</code></pre>
+      <div class="code-card-bar"><span>实例环境变量示例</span><button class="copy-btn" type="button" data-copy="http-cfg" data-label="复制">复制</button></div>
+      <pre><code id="code-http-cfg">NOVAFORGE_MCP_WORKSPACE=/workspace/novaforge
+NOVAFORGE_MCP_ALLOW_EXEC=0
+NOVAFORGE_MCP_TOKEN=&lt;自定义访问令牌&gt;
+NOVAFORGE_HA_URL=https://&lt;你的-ha-域名&gt;:8123
+NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
     </div>
     </div>
   </section>
@@ -465,7 +451,34 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
         <li><strong>输出脱敏与截断</strong>：命令输出中含 <code class="inline">password</code>、<code class="inline">token=</code>、<code class="inline">api_key</code> 的行整体替换；单次结果上限 20000 字符，写盘上限 2 MB。</li>
         <li><strong>未配置即报错</strong>：HA 未配置时设备工具明确返回错误，不假装成功。</li>
       </ul>
-      <div class="hint">远程或公网使用时：设 <code class="inline">NOVAFORGE_MCP_TOKEN</code>，在反向代理层做 HTTPS，并把工作区指向专用目录而不是整盘。</div>
+      <div class="hint">云端运行时：<code class="inline">NOVAFORGE_MCP_TOKEN</code> 只配在实例环境变量里，客户端只拿到地址；工作区永远指向专用目录，不要指向整盘或系统目录。</div>
+    </div>
+  </section>
+
+  <section class="section" id="identity">
+    <div class="wrap doc">
+      <div class="section-head">
+        <h2>账号与 AI 身份</h2>
+        <p>MCP 服务跟着账号走，不跟着某台电脑走。用户邮箱账号是唯一身份根，AI 是挂在它下面的身份。</p>
+      </div>
+      <ul>
+        <li><strong>身份根是邮箱账号</strong>：服务挂在账号上而不是设备上，换电脑、换客户端，只要还是这个账号，工具与技能都还在。</li>
+        <li><strong>用过即生成 AI 身份</strong>：账号第一次调用本服务时，服务端在这个账号下挂一个 AI 身份；之后每次调用都归到该身份名下。</li>
+        <li><strong>用 AI 指纹判定是哪个 AI</strong>：客户端标识、调用特征与凭据共同构成稳定指纹，用来判断这次调用来自哪一个 AI，而不是用来识别自然人。</li>
+        <li><strong>一个账号一个 AI 身份</strong>：AI 身份是服务端的一条记录，不是可登录的用户账号——没有密码、没有登录入口，别的用户也登不进去。</li>
+        <li><strong>技能与配额挂在身份下</strong>：技能安装、调用记录、频率配额都记在这个身份上，所以软件里装一次，多端都在。</li>
+      </ul>
+      <div class="table-wrap">
+        <table class="req-table">
+          <thead><tr><th>层</th><th>是什么</th><th>谁来维护</th></tr></thead>
+          <tbody>
+            <tr><td>用户邮箱账号</td><td>唯一身份根，人持有的那个</td><td>用户自己</td></tr>
+            <tr><td>AI 身份</td><td>账号下自动挂载的单一身份记录，由 AI 指纹区分来源</td><td>服务端自动生成，不可单独登录</td></tr>
+            <tr><td>客户端</td><td>只是连接入口，持有地址和凭据，不持有服务端文件</td><td>用户侧，可随时增删</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hint">所以客户端那侧永远只有两样东西：一个地址、一份凭据。工作区、技能、配额都在云端这个身份下面。</div>
     </div>
   </section>
 
@@ -475,17 +488,17 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
         <h2>常见问题</h2>
       </div>
       <h3>客户端里连上了，但工具列表是空的？</h3>
-      <p>先本机跑 <code class="inline">python -m novaforge_mcp --describe</code>，能列出 9 个工具再查客户端配置。最常见原因是 <code class="inline">PYTHONPATH</code> 指错了层（要指向包含 <code class="inline">novaforge_mcp/</code> 的目录），或 <code class="inline">python</code> 不在 PATH。</p>
-      <h3>提示找不到模块 novaforge_mcp？</h3>
-      <p><code class="inline">python -m</code> 需要在 <code class="inline">sys.path</code> 上找到包。要么配 <code class="inline">PYTHONPATH</code>，要么在仓库里执行 <code class="inline">python -m pip install -e .</code>，二者择一。</p>
-      <h3>code.run 一直报被拒绝？</h3>
-      <p>命令执行默认关闭。设 <code class="inline">NOVAFORGE_MCP_ALLOW_EXEC=1</code>，且命令首个 token 必须在白名单里；带路径的写法（如 <code class="inline">python.exe</code>）会先取文件名再比对。</p>
+      <p>先在浏览器里打开实例的 <code class="inline">/health</code>，确认返回 ok；再核对客户端填的地址结尾是 <code class="inline">/mcp</code>，并且请求方式是 <code class="inline">POST</code>。地址错、少了路径、或实例还在部署中，都会得到空列表。</p>
+      <h3>返回 401 / 403？</h3>
+      <p>实例设了 <code class="inline">NOVAFORGE_MCP_TOKEN</code> 就必须在客户端带上同一个 <code class="inline">Authorization: Bearer</code> 令牌。令牌只在实例环境变量里生成，不要在客户端另配一个。</p>
+      <h3>为什么 <code class="inline">code.run</code> 报被拒绝？</h3>
+      <p>命令执行默认关闭。在实例环境变量里设 <code class="inline">NOVAFORGE_MCP_ALLOW_EXEC=1</code>，且命令首个 token 必须在白名单里；带路径的写法（如 <code class="inline">python.exe</code>）会先取文件名再比对。</p>
       <h3>设备工具报 HA 未配置？</h3>
-      <p>需要同时设置 <code class="inline">NOVAFORGE_HA_URL</code> 与 <code class="inline">NOVAFORGE_HA_TOKEN</code>（HA 个人资料页底部的长期访问令牌）。只配其中一个也会报错。</p>
-      <h3>为什么 HTTP 模式的 GET /mcp 返回 405？</h3>
+      <p>需要同时设置 <code class="inline">NOVAFORGE_HA_URL</code> 与 <code class="inline">NOVAFORGE_HA_TOKEN</code>（HA 个人资料页底部的长期访问令牌）。只配其中一个也会报错，改完需重新部署实例。</p>
+      <h3>为什么 HTTP 模式下 GET /mcp 返回 405？</h3>
       <p>本实现是无状态服务端，只处理 <code class="inline">POST /mcp</code> 的 JSON-RPC，不需要 SSE 长连接。健康检查请用 <code class="inline">GET /health</code>。</p>
       <h3>能上 MCP Registry 吗？</h3>
-      <p>仓库已带 <code class="inline">server.json</code> 清单，但目前 Registry 发布要求先有 PyPI 包与 GitHub OAuth 绑定。包未发布前，按本文的本地 / 自建方式接入即可。</p>
+      <p>可以，走远端条目：仓库已带 <code class="inline">server.json</code> 清单，登记的是云端端点地址而不是本机命令。托管端点是公开只读的，登记后任何客户端填一次 URL 就能用。</p>
     </div>
   </section>
 
