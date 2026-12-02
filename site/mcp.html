@@ -193,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="section-head">
       <h2>怎么接入</h2>
       <p>默认走远程：服务端在托管平台上跑，客户端只填一个 URL。展开右侧下拉切换接入方式。</p>
+      <p class="hint">远程域名需要你先在 Deno Deploy 控制台建一次项目（入口 <code class="inline">deploy/deno/main.ts</code>、分支 <code class="inline">main</code>），拿到形如 <code class="inline">&lt;project&gt;.&lt;org&gt;.deno.net</code> 的地址后，把下面配置里的占位域名替换掉即可，服务端代码已经在仓库里。</p>
     </div>
 <div class="docsel" id="connect" data-docsel data-docsel-label="Access" data-default="remote">
 <div class="docsel-raw" data-docsel-panel data-key="remote" data-name="远程接入" data-icon="R" data-tag="推荐 · 不下载任何文件">
@@ -204,7 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
   "mcpServers": {
     "novaforge": {
       "type": "http",
-      "url": "https://novaforge-mcp.deno.dev/mcp",
+      "url": "https://&lt;your-project&gt;.deno.net/mcp",
       "headers": { "Accept": "application/json, text/event-stream" }
     }
   }
@@ -212,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 <ol>
   <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
-  <li><code class="inline">url</code> 填 <code class="inline">https://novaforge-mcp.deno.dev/mcp</code></li>
+  <li><code class="inline">url</code> 填 <code class="inline">https://<your-project>.deno.net/mcp</code></li>
   <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> 即接入成功</li>
   <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
 </ol>
@@ -264,7 +265,7 @@ python -m novaforge_mcp --describe</code></pre>
 <p>远程方式一行命令注册，不落任何本地文件。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>Claude Code CLI</span><button class="copy-btn" type="button" data-copy="cc-cli" data-label="å¤å¶">å¤å¶</button></div>
-  <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://novaforge-mcp.deno.dev/mcp
+  <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://&lt;your-project&gt;.deno.net/mcp
 
 # 验证
 claude mcp list</code></pre>
@@ -286,7 +287,7 @@ claude mcp list</code></pre>
   "mcpServers": {
     "novaforge": {
       "type": "http",
-      "url": "https://novaforge-mcp.deno.dev/mcp",
+      "url": "https://&lt;your-project&gt;.deno.net/mcp",
       "headers": { "Accept": "application/json, text/event-stream" }
     }
   }
@@ -302,7 +303,7 @@ claude mcp list</code></pre>
   "mcpServers": {
     "novaforge": {
       "type": "http",
-      "url": "https://novaforge-mcp.deno.dev/mcp",
+      "url": "https://&lt;your-project&gt;.deno.net/mcp",
       "headers": { "Accept": "application/json, text/event-stream" }
     }
   }
@@ -319,7 +320,7 @@ claude mcp list</code></pre>
   "servers": {
     "novaforge": {
       "type": "http",
-      "url": "https://novaforge-mcp.deno.dev/mcp"
+      "url": "https://&lt;your-project&gt;.deno.net/mcp"
     }
   }
 }</code></pre>
@@ -331,7 +332,7 @@ claude mcp list</code></pre>
 <p>Connectors 只接受公网 HTTPS 地址，所以填的是托管端点；本地 <code class="inline">127.0.0.1</code> 不接受，除非你自建隧道。</p>
 <ol>
   <li>设置 → Connectors → 新建，类型选 MCP / 远程服务</li>
-  <li>URL 填 <code class="inline">https://novaforge-mcp.deno.dev/mcp</code></li>
+  <li>URL 填 <code class="inline">https://<your-project>.deno.net/mcp</code></li>
   <li>需要鉴权时填服务端签发的令牌，公开只读端点可留空</li>
   <li>在对话里 @ 该连接器，看到技能工具可用即成功</li>
 </ol>
@@ -346,7 +347,7 @@ claude mcp list</code></pre>
   "mcpServers": {
     "novaforge": {
       "type": "http",
-      "url": "https://novaforge-mcp.deno.dev/mcp",
+      "url": "https://&lt;your-project&gt;.deno.net/mcp",
       "headers": { "Accept": "application/json, text/event-stream" }
     }
   }
@@ -360,7 +361,7 @@ claude mcp list</code></pre>
 <div class="code-card">
   <div class="code-card-bar"><span>远程安装</span><button class="copy-btn" type="button" data-copy="mv-cmd" data-label="å¤å¶">å¤å¶</button></div>
   <pre><code id="code-mv-cmd"># 远程 HTTP
-mcp_install(url="https://novaforge-mcp.deno.dev/mcp", name="novaforge")
+mcp_install(url="https://&lt;your-project&gt;.deno.net/mcp", name="novaforge")
 
 # 本地 stdio（需要宿主机能力时）
 mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])</code></pre>
@@ -378,7 +379,7 @@ mcp_install(command="python", args=["-m","novaforge_mcp","--transport","stdio"])
   "params": { "name": "skill.list", "arguments": {} }
 }
 
-# 后端再向 https://novaforge-mcp.deno.dev/mcp 发起同样的 JSON-RPC 请求</code></pre>
+# 后端再向 https://&lt;your-project&gt;.deno.net/mcp 发起同样的 JSON-RPC 请求</code></pre>
 </div>
 <div class="hint">小程序侧不要放服务端密钥，令牌只留在后端环境变量里。</div>
 </div>
