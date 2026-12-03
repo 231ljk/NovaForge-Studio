@@ -200,14 +200,16 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="docsel-raw" data-docsel-panel data-key="remote" data-name="远程接入" data-icon="R" data-tag="推荐 · 不下载任何文件">
 <div class="ds-head"><h3>远程接入</h3><span class="ds-tag">推荐 · 不下载任何文件</span></div>
 <p>服务端跑在托管平台上，客户端只填一个 URL。没有 clone，没有 Python，没有 PYTHONPATH，也没有需要同步到本地的服务端工作文件。</p>
+<p class="hint">配置用标准形态：<code class="inline">url</code> + <code class="inline">headers.Authorization</code>，不写 <code class="inline">type</code>，也不写 <code class="inline">Accept</code>。公开只读端点把 <code class="inline">headers</code> 整段删掉即可。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>远程 MCP 配置</span><button class="copy-btn" type="button" data-copy="cfg-remote" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>远程 MCP 配置</span><button class="copy-btn" type="button" data-copy="cfg-remote" data-label="复制">复制</button></div>
   <pre><code id="code-cfg-remote">{
   "mcpServers": {
     "novaforge": {
-      "type": "http",
       "url": "https://&lt;your-project&gt;.deno.net/mcp",
-      "headers": { "Accept": "application/json, text/event-stream" }
+      "headers": {
+        "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
+      }
     }
   }
 }</code></pre>
@@ -215,6 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <ol>
   <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
   <li><code class="inline">url</code> 填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
+  <li>令牌在软件里登录邮箱账号后获取，贴进 <code class="inline">headers.Authorization</code>，格式 <code class="inline">Bearer &lt;令牌&gt;</code></li>
   <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> 即接入成功</li>
   <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
 </ol>
@@ -229,7 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
 # 2. 授权并选择仓库：231ljk/novaforge-mcp
 # 3. Entrypoint：deploy/deno/main.ts      分支：main
 # 4. 项目 Settings → Environment Variables 里加实例配置
-NOVAFORGE_MCP_TOKEN=&lt;自定义访问令牌&gt;
+NOVAFORGE_MCP_TOKEN=&lt;实例访问令牌&gt;
 NOVAFORGE_HA_URL=
 NOVAFORGE_HA_TOKEN=
 # 5. 部署完成后自检
@@ -257,7 +260,7 @@ curl https://&lt;project&gt;.&lt;org&gt;.deno.net/health</code></pre>
 <div class="ds-head"><h3>Claude Code</h3><span class="ds-tag">命令行 · 一条命令搞定</span></div>
 <p>远程方式一行命令注册，不落任何本地文件。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>Claude Code CLI</span><button class="copy-btn" type="button" data-copy="cc-cli" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>Claude Code CLI</span><button class="copy-btn" type="button" data-copy="cc-cli" data-label="复制">复制</button></div>
   <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://&lt;your-project&gt;.deno.net/mcp
 
 # 验证
@@ -275,13 +278,14 @@ claude mcp list</code></pre>
   <li>在工具图标里看到 <code class="inline">novaforge</code> 及其技能工具即成功</li>
 </ol>
 <div class="code-card">
-  <div class="code-card-bar"><span>claude_desktop_config.json</span><button class="copy-btn" type="button" data-copy="cd-json" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>claude_desktop_config.json</span><button class="copy-btn" type="button" data-copy="cd-json" data-label="复制">复制</button></div>
   <pre><code id="code-cd-json">{
   "mcpServers": {
     "novaforge": {
-      "type": "http",
       "url": "https://&lt;your-project&gt;.deno.net/mcp",
-      "headers": { "Accept": "application/json, text/event-stream" }
+      "headers": {
+        "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
+      }
     }
   }
 }</code></pre>
@@ -291,13 +295,14 @@ claude mcp list</code></pre>
 <div class="ds-head"><h3>Cursor</h3><span class="ds-tag">桌面 IDE · 全局或项目级</span></div>
 <p>全局写 <code class="inline">~/.cursor/mcp.json</code>，项目级写 <code class="inline">.cursor/mcp.json</code>，两份内容相同。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>mcp.json</span><button class="copy-btn" type="button" data-copy="cur-json" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>mcp.json</span><button class="copy-btn" type="button" data-copy="cur-json" data-label="复制">复制</button></div>
   <pre><code id="code-cur-json">{
   "mcpServers": {
     "novaforge": {
-      "type": "http",
       "url": "https://&lt;your-project&gt;.deno.net/mcp",
-      "headers": { "Accept": "application/json, text/event-stream" }
+      "headers": {
+        "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
+      }
     }
   }
 }</code></pre>
@@ -308,12 +313,14 @@ claude mcp list</code></pre>
 <div class="ds-head"><h3>VS Code</h3><span class="ds-tag">Copilot / Continue 等扩展</span></div>
 <p>工作区放 <code class="inline">.vscode/mcp.json</code>，键名是 <code class="inline">servers</code>。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>.vscode/mcp.json</span><button class="copy-btn" type="button" data-copy="vs-json" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>.vscode/mcp.json</span><button class="copy-btn" type="button" data-copy="vs-json" data-label="复制">复制</button></div>
   <pre><code id="code-vs-json">{
   "servers": {
     "novaforge": {
-      "type": "http",
-      "url": "https://&lt;your-project&gt;.deno.net/mcp"
+      "url": "https://&lt;your-project&gt;.deno.net/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
+      }
     }
   }
 }</code></pre>
@@ -326,7 +333,7 @@ claude mcp list</code></pre>
 <ol>
   <li>设置 → Connectors → 新建，类型选 MCP / 远程服务</li>
   <li>URL 填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
-  <li>需要鉴权时填服务端签发的令牌，公开只读端点可留空</li>
+  <li>需要鉴权时填软件内获取的令牌，公开只读端点可留空</li>
   <li>在对话里 @ 该连接器，看到技能工具可用即成功</li>
 </ol>
 <div class="hint">地址必须是公网 HTTPS；服务端文件始终留在云端，客户端不保存副本。</div>
@@ -335,13 +342,14 @@ claude mcp list</code></pre>
 <div class="ds-head"><h3>豆包</h3><span class="ds-tag">经宿主客户端接入</span></div>
 <p>豆包的 App 与网页版目前没有用户自定义 MCP 入口，不能直接填 URL 或命令。可行路径是让豆包所在宿主客户端先接上本服务，再由宿主把工具能力提供给对话。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>宿主侧填这个 URL</span><button class="copy-btn" type="button" data-copy="db-json" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>宿主侧填这个 URL</span><button class="copy-btn" type="button" data-copy="db-json" data-label="复制">复制</button></div>
   <pre><code id="code-db-json">{
   "mcpServers": {
     "novaforge": {
-      "type": "http",
       "url": "https://&lt;your-project&gt;.deno.net/mcp",
-      "headers": { "Accept": "application/json, text/event-stream" }
+      "headers": {
+        "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
+      }
     }
   }
 }</code></pre>
@@ -352,7 +360,7 @@ claude mcp list</code></pre>
 <div class="ds-head"><h3>马维斯</h3><span class="ds-tag">云端服务 · 挂到账号</span></div>
 <p>马维斯用 <code class="inline">mcp_install</code> 直接挂载云端服务，装完即在该账号的 AI 身份下常驻，换设备不用重装。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>远程安装</span><button class="copy-btn" type="button" data-copy="mv-cmd" data-label="å¤å¶">å¤å¶</button></div>
+  <div class="code-card-bar"><span>远程安装</span><button class="copy-btn" type="button" data-copy="mv-cmd" data-label="复制">复制</button></div>
   <pre><code id="code-mv-cmd">mcp_install(url="https://&lt;your-project&gt;.deno.net/mcp", name="novaforge")</code></pre>
 </div>
 <div class="hint">装完先调 <code class="inline">skill.list</code> 自检，返回 7 个技能说明链路正常；随后可直接在技能库里装单个技能。</div>
@@ -431,7 +439,7 @@ claude mcp list</code></pre>
       <div class="code-card-bar"><span>实例环境变量示例</span><button class="copy-btn" type="button" data-copy="http-cfg" data-label="复制">复制</button></div>
       <pre><code id="code-http-cfg">NOVAFORGE_MCP_WORKSPACE=/workspace/novaforge
 NOVAFORGE_MCP_ALLOW_EXEC=0
-NOVAFORGE_MCP_TOKEN=&lt;自定义访问令牌&gt;
+NOVAFORGE_MCP_TOKEN=&lt;实例访问令牌&gt;
 NOVAFORGE_HA_URL=https://&lt;你的-ha-域名&gt;:8123
 NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
     </div>
@@ -466,6 +474,8 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
         <li><strong>用过即生成 AI 身份</strong>：账号第一次调用本服务时，服务端在这个账号下挂一个 AI 身份；之后每次调用都归到该身份名下。</li>
         <li><strong>用 AI 指纹判定是哪个 AI</strong>：客户端标识、调用特征与凭据共同构成稳定指纹，用来判断这次调用来自哪一个 AI，而不是用来识别自然人。</li>
         <li><strong>一个账号一个 AI 身份</strong>：AI 身份是服务端的一条记录，不是可登录的用户账号——没有密码、没有登录入口，别的用户也登不进去。</li>
+        <li><strong>令牌在软件里取，不在客户端自造</strong>：身份挂在邮箱账号下，令牌由软件统一发放——登录邮箱账号后，软件里显示属于这个身份的令牌，复制到客户端的 <code class="inline">headers.Authorization</code> 即可；换设备重新取一次，不必每台机器各配一套，也不允许自己编。</li>
+        <li><strong>哪端能签发</strong>：桌面端在 NovaForge Studio 里签发一次即可，其余桌面客户端共用这一份令牌；移动端 Android、HarmonyOS、iOS 每个 App 内都能直接创建、查看、重置令牌，不需要连电脑端、也不需要在别的设备上配对。</li>
         <li><strong>技能与配额挂在身份下</strong>：技能安装、调用记录、频率配额都记在这个身份上，所以软件里装一次，多端都在。</li>
       </ul>
       <div class="table-wrap">
@@ -478,7 +488,7 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
           </tbody>
         </table>
       </div>
-      <div class="hint">所以客户端那侧永远只有两样东西：一个地址、一份凭据。工作区、技能、配额都在云端这个身份下面。</div>
+      <div class="hint">所以客户端那侧永远只有两样东西：一个地址、一份在软件里取到的令牌。账号、身份、工作区、技能、配额都在云端实例里，不落在任何一台本机硬盘上。</div>
     </div>
   </section>
 
@@ -490,7 +500,7 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
       <h3>客户端里连上了，但工具列表是空的？</h3>
       <p>先在浏览器里打开实例的 <code class="inline">/health</code>，确认返回 ok；再核对客户端填的地址结尾是 <code class="inline">/mcp</code>，并且请求方式是 <code class="inline">POST</code>。地址错、少了路径、或实例还在部署中，都会得到空列表。</p>
       <h3>返回 401 / 403？</h3>
-      <p>实例设了 <code class="inline">NOVAFORGE_MCP_TOKEN</code> 就必须在客户端带上同一个 <code class="inline">Authorization: Bearer</code> 令牌。令牌只在实例环境变量里生成，不要在客户端另配一个。</p>
+      <p>请求没带令牌或带错了。桌面端在 NovaForge Studio 里登录邮箱账号后签发，移动端在 Android / HarmonyOS / iOS 的 App 内直接创建；拿到后复制到客户端 <code class="inline">headers.Authorization</code>（<code class="inline">Bearer &lt;令牌&gt;</code>）。不要自己编，也不要每个客户端各配一套——同一个身份只用同一份令牌。</p>
       <h3>为什么 <code class="inline">code.run</code> 报被拒绝？</h3>
       <p>命令执行默认关闭。在实例环境变量里设 <code class="inline">NOVAFORGE_MCP_ALLOW_EXEC=1</code>，且命令首个 token 必须在白名单里；带路径的写法（如 <code class="inline">python.exe</code>）会先取文件名再比对。</p>
       <h3>设备工具报 HA 未配置？</h3>

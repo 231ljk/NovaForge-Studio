@@ -64,7 +64,12 @@ const api: DesktopApi = {
   accountBind: (provider: import('../shared/account').RepoProvider) =>
     ipcRenderer.invoke('account:bind', provider),
   accountUnbind: (provider: import('../shared/account').RepoProvider) =>
-    ipcRenderer.invoke('account:unbind', provider)
+    ipcRenderer.invoke('account:unbind', provider),
+  mcpAccess: (): Promise<import('../shared/mcp').McpAccess> => ipcRenderer.invoke('mcp:access'),
+  mcpSetUrl: (url: string): Promise<import('../shared/mcp').McpAccess> =>
+    ipcRenderer.invoke('mcp:set-url', url),
+  mcpRotate: (): Promise<import('../shared/mcp').McpResult> => ipcRenderer.invoke('mcp:rotate'),
+  mcpRevoke: (): Promise<import('../shared/mcp').McpResult> => ipcRenderer.invoke('mcp:revoke')
 }
 
 contextBridge.exposeInMainWorld('api', api)

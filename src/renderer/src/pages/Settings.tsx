@@ -3,6 +3,7 @@ import type { ToolchainStatus } from '../../../shared/types'
 import type { AuthState } from '../../../shared/auth'
 import type { AiConfig, AiProvider, AiStatus } from '../../../shared/ai'
 import type { AccountState } from '../../../shared/account'
+import { mcpClientConfig, type McpAccess } from '../../../shared/mcp'
 import { AI_PORT, CLOUD_PRESETS, LOCAL_MODELS } from '../../../shared/ai'
 import { IS_FLASH } from '../../../shared/product'
 import { PRIVACY_TEXT, TERMS_TEXT } from '../../../shared/agreement'
@@ -37,6 +38,11 @@ export function Settings(): React.ReactElement {
   const [codeLeft, setCodeLeft] = useState(0)
   const codeTimer = useRef<number | null>(null)
   const [codeTip, setCodeTip] = useState('')
+  // —— MCP 服务接入（令牌由软件按账号 + AI 身份签发）——
+  const [mcp, setMcp] = useState<McpAccess | null>(null)
+  const [mcpUrl, setMcpUrl] = useState('')
+  const [mcpShow, setMcpShow] = useState(false)
+  const [mcpBusy, setMcpBusy] = useState(false)
   // —— AI 多形态配置 ——
   const [aiProvider, setAiProvider] = useState<AiProvider>('local')
   const [aiLocalServer, setAiLocalServer] = useState('')
@@ -60,6 +66,10 @@ export function Settings(): React.ReactElement {
     void window.api.appInfo().then((v) => setInfo(v as AppInfo))
     void window.api.authStatus().then(setAuth)
     void window.api.accountStatus().then(setAccount).catch(() => {})
+    void window.api.mcpAccess().then((a) => {
+      setMcp(a)
+      setMcpUrl(a.serverUrl)
+    }).catch(() => {})
     if (!IS_FLASH) void window.api.aiStatus().then((s) => {
       setAi(s)
       // 从主进程状态回填当前配置
@@ -308,6 +318,55 @@ export function Settings(): React.ReactElement {
     setBusy('')
     notify(res.ok ? `${coreId} 核心安装完成` : `${coreId} 安装失败`, res.ok ? 'success' : 'error')
     await refresh()
+  }
+
+  // —— MCP 服务接入（令牌在软件内签发）——
+  const saveMcpUrl = async (): Promise<void> => {
+    if (mcpBusy) return
+    const url = mcpUrl.trim()
+    if (url && !/^https?:\/\/.+/i.test(url)) {
+      notify('服务地址需以 http:// 或 https:// 开头', 'error')
+      return
+    }
+    setMcpBusy(true)
+    try {
+      const a = await window.api.mcpSetUrl(url)
+      setMcp(a)
+      setMcpUrl(a.serverUrl)
+      notify('已保存云端实例地址', 'success')
+    } catch (err) {
+      notify(`保存失败：${String(err)}`, 'error')
+    } finally {
+      setMcpBusy(false)
+    }
+  }
+
+  const rotateMcp = async (): Promise<void> => {
+    if (mcpBusy) return
+    setMcpBusy(true)
+    try {
+      const res = await window.api.mcpRotate()
+      setMcp(res.access)
+      setMcpShow(true)
+      if (res.ok) notify('已重置令牌，旧令牌立即失效', 'success')
+      else notify(res.error ?? '重置失败', 'error')
+    } catch (err) {
+      notify(`重置失败：${String(err)}`, 'error')
+    } finally {
+      setMcpBusy(false)
+    }
+  }
+
+  const copyMcpConfig = async (): Promise<void> => {
+    if (!mcp) return
+    await window.api.copyText(mcpClientConfig(mcp))
+    notify('客户端配置已复制（地址 + Bearer 令牌）', 'success')
+  }
+
+  const copyMcpToken = async (): Promise<void> => {
+    if (!mcp?.token) return
+    await window.api.copyText(mcp.token)
+    notify('令牌已复制', 'success')
   }
 
   return (
@@ -562,6 +621,83 @@ export function Settings(): React.ReactElement {
               {accBusy ? '处理中…' : accMode === 'register' ? '注册并登录' : '登录'}
             </button>
           </>
+        )}
+      </section>
+
+      <section className="panel">
+        <div className="section-head">
+          <h3>MCP 服务（云端实例）</h3>
+          <span className={`badge ${mcp?.signedIn ? 'ok' : ''}`}>
+            {mcp?.signedIn ? '已签发' : '待登录'}
+          </span>
+        </div>
+
+        <div className="muted small" style={{ marginBottom: 10 }}>
+          令牌由软件按「邮箱账号 + AI 身份」签发。客户端只填服务地址和这里的令牌，服务端工作区、
+          技能、配额都在云端实例里，不落在本机硬盘上。
+        </div>
+
+        <span className="muted small" style={{ display: 'block', marginBottom: 4 }}>
+          云端实例地址
+        </span>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <input
+            className="input"
+            style={{ flex: 1 }}
+            placeholder="https://你的实例域名/mcp"
+            value={mcpUrl}
+            onChange={(e) => setMcpUrl(e.target.value)}
+          />
+          <button className="btn ghost small" disabled={mcpBusy} onClick={() => void saveMcpUrl()}>
+            保存
+          </button>
+        </div>
+
+        {mcp?.signedIn ? (
+          <>
+            <div className="kv wide" style={{ marginTop: 14 }}>
+              <div >
+                <span className="muted small">账号</span>
+                <b className="mono break">{mcp.email ?? '—'}</b>
+              </div>
+              <div >
+                <span className="muted small">AI 身份</span>
+                <b className="mono break">{mcp.aiId ?? '—'}</b>
+              </div>
+              <div >
+                <span className="muted small">访问令牌</span>
+                <b className="mono break">{mcpShow ? mcp.token : mcp.tokenPreview || '—'}</b>
+              </div>
+              <div >
+                <span className="muted small">签发设备</span>
+                <b className="mono break">{mcp.device || '—'}</b>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <button className="btn ghost small" onClick={() => setMcpShow((v) => !v)}>
+                {mcpShow ? '隐藏令牌' : '显示令牌'}
+              </button>
+              <button className="btn small" onClick={() => void copyMcpToken()}>
+                复制令牌
+              </button>
+              <button className="btn ghost small" onClick={() => void copyMcpConfig()}>
+                复制客户端配置
+              </button>
+              <button className="btn ghost small" disabled={mcpBusy} onClick={() => void rotateMcp()}>
+                重置令牌
+              </button>
+            </div>
+
+            <div className="muted small" style={{ marginTop: 10 }}>
+              配置形态：<code>{'{ url, headers: { Authorization: "Bearer <令牌>" } }'}</code>
+              ，不写 type、不写 Accept。换设备在软件里重新取一次即可，AI 身份不变。
+            </div>
+          </>
+        ) : (
+          <div className="muted small" style={{ marginTop: 12 }}>
+            {mcp?.error ?? '登录邮箱账号后，这里会显示属于这个 AI 身份的令牌。'}
+          </div>
         )}
       </section>
 

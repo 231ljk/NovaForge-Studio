@@ -5,6 +5,7 @@ import { ToolchainService } from './toolchain'
 import { AuthService } from './auth'
 import { GatewayService } from './gateway'
 import { accountService } from './account'
+import { mcpService } from './mcp'
 import { aiService } from './ai'
 import { IS_FLASH, PRODUCT_NAME } from '../shared/product'
 import type { BuildRequest, AvrdudeUploadRequest } from '../shared/types'
@@ -202,6 +203,11 @@ function registerIpc(): void {
   ipcMain.handle('account:unbind', (_e, provider: 'github' | 'gitee') =>
     accountService.unbindRepo(provider),
   )
+  // —— MCP 接入（令牌按账号 + AI 身份签发）——
+  ipcMain.handle('mcp:access', () => mcpService.access(accountService))
+  ipcMain.handle('mcp:set-url', (_e, url: string) => mcpService.setServerUrl(accountService, url))
+  ipcMain.handle('mcp:rotate', () => mcpService.rotate(accountService))
+  ipcMain.handle('mcp:revoke', () => mcpService.revoke(accountService))
   // Flash 版不提供任何 AI 能力，IPC 也不注册
   if (!IS_FLASH) {
     ipcMain.handle('ai:status', () => aiService.status())

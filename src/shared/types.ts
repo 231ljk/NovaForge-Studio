@@ -183,4 +183,9 @@ export interface DesktopApi {
   accountLogout(): Promise<import('./account').AccountState>
   accountBind(provider: import('./account').RepoProvider): Promise<import('./account').AccountState>
   accountUnbind(provider: import('./account').RepoProvider): Promise<import('./account').AccountState>
+  // —— MCP 接入（令牌按账号 + AI 身份签发）——
+  mcpAccess(): Promise<import('./mcp').McpAccess>
+  mcpSetUrl(url: string): Promise<import('./mcp').McpAccess>
+  mcpRotate(): Promise<import('./mcp').McpResult>
+  mcpRevoke(): Promise<import('./mcp').McpResult>
 }

@@ -21,7 +21,13 @@ window.NF = window.NF || {};
     meetingSubject: '',
     meetingCreating: false,
     meetings: [],
-    meetingsLoaded: false
+    meetingsLoaded: false,
+    mcpBase: '',
+    mcpCode: '',
+    mcpAccess: null,
+    mcpError: '',
+    mcpShow: false,
+    mcpBusy: false
   };
 
   function providerText(session) {
@@ -94,6 +100,53 @@ window.NF = window.NF || {};
           '<span class="row-desc">' + NF.esc(fmt.timeText(item.start_time)) + (item.code ? ' · ' + NF.esc(item.code) : '') + '</span>' +
         '</div>';
     }).join('');
+  }
+
+  function renderMcp() {
+    var acc = ui.mcpAccess;
+    var account = NF.mcp.currentAccount();
+
+    if (!account) {
+      return '<div class="row"><div class="row-main"><span class="row-label">未登录账号</span>' +
+          '<span class="row-desc">' + NF.esc(ui.mcpError || '令牌签发在邮箱账号下面，先登录再创建') + '</span></div>' +
+          '<div class="row-value-wrap"><span class="row-value">待登录</span></div></div>';
+    }
+
+    if (!acc || !acc.token) {
+      return '<div class="row"><div class="row-main"><span class="row-label">尚未创建令牌</span>' +
+          '<span class="row-desc">' + NF.esc(ui.mcpError || '为本机账号创建一套 MCP 访问令牌') + '</span></div></div>' +
+        '<div class="connection-form">' +
+          '<div class="connect-button" id="mcp-create">' + (ui.mcpBusy ? '创建中…' : '创建令牌') + '</div>' +
+        '</div>';
+    }
+
+    var token = mcpShowValue(acc);
+    return '' +
+      '<div class="row"><div class="row-main"><span class="row-label">账号</span>' +
+        '<span class="row-desc">' + NF.esc(acc.account || '—') + '</span></div></div>' +
+      '<div class="row"><div class="row-main"><span class="row-label">AI 身份</span>' +
+        '<span class="row-desc">' + NF.esc(acc.aiId || '—') + '</span></div></div>' +
+      '<div class="row"><div class="row-main"><span class="row-label">访问令牌</span>' +
+        '<span class="row-desc">' + NF.esc(token || '—') + '</span></div>' +
+        '<div class="row-value-wrap"><span class="row-value">' + (ui.mcpShow ? '可见' : '已隐藏') + '</span></div></div>' +
+      '<div class="row"><div class="row-main"><span class="row-label">签发设备</span>' +
+        '<span class="row-desc">' + NF.esc(acc.device || '—') + '</span></div></div>' +
+      '<div class="row"><div class="row-main"><span class="row-label">实例地址</span>' +
+        '<span class="row-desc">' + NF.esc(acc.serverUrl || '未填写') + '</span></div></div>' +
+      '<div class="connection-form">' +
+        '<input class="field" id="mcp-base" placeholder="https://你的实例域名/mcp" value="' + NF.esc(acc.serverUrl || '') + '" />' +
+        '<div class="connect-button" id="mcp-save-base">保存实例地址</div>' +
+        '<div class="connect-button" id="mcp-toggle">' + (ui.mcpShow ? '隐藏令牌' : '显示令牌') + '</div>' +
+        '<div class="connect-button" id="mcp-copy-token">复制令牌</div>' +
+        '<div class="connect-button" id="mcp-copy-config">复制客户端配置</div>' +
+        '<div class="connect-button" id="mcp-rotate">' + (ui.mcpBusy ? '重置中…' : '重置令牌') + '</div>' +
+        '<div class="connect-button" id="mcp-revoke">撤销令牌</div>' +
+      '</div>';
+  }
+
+  function mcpShowValue(acc) {
+    if (!acc || !acc.token) return '';
+    return ui.mcpShow ? acc.token : NF.mcp.maskToken(acc.token);
   }
 
   function render() {
@@ -172,6 +225,11 @@ window.NF = window.NF || {};
           '<div class="group-card">' + renderTencent() + '</div>' +
         '</div>' +
 
+        '<div class="group">' +
+          '<span class="group-title">MCP 服务</span>' +
+          '<div class="group-card">' + renderMcp() + '</div>' +
+        '</div>' +
+
         (connected && !demo ? '' +
           '<div class="group">' +
             '<span class="group-title">腾讯会议</span>' +
@@ -205,6 +263,60 @@ window.NF = window.NF || {};
     if (!host || NF.app.currentPage() !== 'me') return;
     host.innerHTML = render();
     bind();
+  }
+
+  function loadMcp() {
+    if (!NF.mcp.currentAccount()) {
+      ui.mcpAccess = null;
+      ui.mcpError = '';
+      refreshDom();
+      return;
+    }
+    try {
+      ui.mcpAccess = NF.mcp.access();
+      ui.mcpError = (ui.mcpAccess && ui.mcpAccess.error) || '';
+    } catch (err) {
+      ui.mcpError = String((err && err.message) || err);
+    }
+    refreshDom();
+  }
+
+  function createMcp() {
+    if (ui.mcpBusy) return;
+    ui.mcpBusy = true;
+    ui.mcpError = '';
+    refreshDom();
+    try {
+      ui.mcpAccess = NF.mcp.access();
+      ui.mcpShow = true;
+      NF.toast('已创建，令牌在本机签发');
+    } catch (err) {
+      ui.mcpError = String((err && err.message) || err);
+      NF.toast(ui.mcpError);
+    }
+    ui.mcpBusy = false;
+    refreshDom();
+  }
+
+  function saveMcpBase() {
+    var input = NF.$('mcp-base');
+    if (!input) return;
+    try {
+      NF.mcp.setServerUrl(input.value);
+      ui.mcpAccess = NF.mcp.access();
+      NF.toast('实例地址已保存');
+    } catch (err) {
+      NF.toast(String((err && err.message) || err));
+    }
+    refreshDom();
+  }
+
+  function revokeMcp() {
+    NF.mcp.revoke();
+    ui.mcpAccess = null;
+    ui.mcpShow = false;
+    NF.toast('已撤销，旧令牌作废');
+    refreshDom();
   }
 
   async function loadTencent() {
@@ -369,6 +481,44 @@ window.NF = window.NF || {};
       });
     });
 
+    // —— MCP 服务 ——
+    var mcpCreate = NF.$('mcp-create');
+    if (mcpCreate) mcpCreate.addEventListener('click', createMcp);
+    var mcpSaveBase = NF.$('mcp-save-base');
+    if (mcpSaveBase) mcpSaveBase.addEventListener('click', saveMcpBase);
+    var mcpRevoke = NF.$('mcp-revoke');
+    if (mcpRevoke) mcpRevoke.addEventListener('click', revokeMcp);
+    var mcpRotate = NF.$('mcp-rotate');
+    if (mcpRotate) mcpRotate.addEventListener('click', rotateMcp);
+    var mcpToggle = NF.$('mcp-toggle');
+    if (mcpToggle) {
+      mcpToggle.addEventListener('click', function () {
+        ui.mcpShow = !ui.mcpShow;
+        refreshDom();
+      });
+    }
+    var mcpCopyToken = NF.$('mcp-copy-token');
+    if (mcpCopyToken) {
+      mcpCopyToken.addEventListener('click', function () {
+        var token = ui.mcpAccess && ui.mcpAccess.token;
+        if (!token) return;
+        NF.copy(token).then(function () { NF.toast('令牌已复制'); });
+      });
+    }
+    var mcpCopyConfig = NF.$('mcp-copy-config');
+    if (mcpCopyConfig) {
+      mcpCopyConfig.addEventListener('click', function () {
+        if (!ui.mcpAccess) return;
+        NF.copy(NF.mcp.clientConfig(ui.mcpAccess)).then(function () {
+          NF.toast('客户端配置已复制');
+        });
+      });
+    }
+    var mcpUnpair = NF.$('mcp-unpair');
+    if (mcpUnpair) {
+      mcpUnpair.addEventListener('click', revokeMcp);
+    }
+
     var meetingCreate = NF.$('meeting-create');
     if (meetingCreate) meetingCreate.addEventListener('click', createMeeting);
 
@@ -425,6 +575,7 @@ window.NF = window.NF || {};
         loadTencent();
         loadMeetings();
       }
+      loadMcp();
       refreshDom();
     },
     refreshDom: refreshDom

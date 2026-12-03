@@ -9,6 +9,7 @@ import { IS_FLASH, PRODUCT_NAME } from '../shared/product'
 import type { BuildRequest, ProgressEvent } from '../shared/types'
 import type { GatewayPairResult, GatewaySnapshots, GatewayStatus } from '../shared/gateway'
 import { aiService } from './ai'
+import { mcpService } from './mcp'
 import type { AuthService } from './auth'
 import type { AccountService } from './account'
 import type { ToolchainService } from './toolchain'
@@ -346,6 +347,17 @@ export class GatewayService {
       // 手机端同步账号清单（不含任何密码哈希）
       if (url.pathname === '/api/account/list') {
         send(200, { ok: true, accounts: this.accounts.list() })
+        return
+      }
+
+      // 手机端取 MCP 接入信息（令牌按当前邮箱账号 + AI 身份签发，与桌面端一致）
+      if (url.pathname === '/api/mcp/access') {
+        send(200, { ok: true, access: mcpService.access(this.accounts) })
+        return
+      }
+      if (url.pathname === '/api/mcp/rotate' && req.method === 'POST') {
+        const r = mcpService.rotate(this.accounts)
+        send(r.ok ? 200 : 400, { ok: r.ok, access: r.access, error: r.error })
         return
       }
 
