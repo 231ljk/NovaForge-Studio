@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NovaForge 官方技能库 — 所有 AI 都能用的 SKILL.md</title>
-<meta name="description" content="NovaForge 官方技能库：技能以 SKILL.md 为载体，托管在云端 MCP 服务上，在软件内点安装即可挂到你的 MCP 服务。skill.list / skill.get / skill.search 与 resources 对外暴露，Claude Code、Claude Desktop、Cursor、ChatGPT、Marvis、微信开发者工具等任意 AI 客户端均可读取使用。">
+<meta name="description" content="NovaForge 官方技能库：只收代码类核心技能（固件、HA 集成、MCP 服务端、安卓构建、测试校验）。可下载整合包解压进项目目录，或把 INSTALL.md 指引链接交给 AI 自己装载。技能以 SKILL.md 为载体，也托管在云端 MCP 服务上，在软件内点安装即可挂到你的 MCP 服务。skill.list / skill.get / skill.search 与 resources 对外暴露，Claude Code、Claude Desktop、Cursor、ChatGPT、Marvis、微信开发者工具等任意 AI 客户端均可读取使用。">
 <meta name="theme-color" content="#008a7f">
 <meta property="og:title" content="NovaForge 官方技能库">
-<meta property="og:description" content="7 个官方技能，一份 SKILL.md，任何 AI 客户端都能读：MCP 服务端、HA 集成、ESP32 固件、安卓构建、官网维护">
+<meta property="og:description" content="5 个核心技能，一份 SKILL.md，任何 AI 客户端都能读：ESP32 固件、HA 集成、MCP 服务端、安卓构建、测试校验；支持整包下载与 AI 自加载">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261201">
@@ -151,10 +151,11 @@ document.addEventListener('DOMContentLoaded', function () {
   <section class="section" id="hero">
     <div class="wrap">
       <div class="section-head">
-        <span class="pill"><span class="dot"></span>SKILL.md · 客户端无关 · 7 个官方技能</span>
+        <span class="pill"><span class="dot"></span>SKILL.md · 客户端无关 · 5 个核心技能 · 可下载整合包</span>
         <h1>NovaForge 官方技能库</h1>
-        <p>官方自创的技能集合，托管在云端 MCP 服务上。技能库就是「技能 + 挂到你的 MCP 服务」：在软件里点一下安装，技能就装进你这个账号的 MCP 服务，换设备不用重装。每个技能是一份 Markdown——什么时候用、前置条件、执行步骤、校验清单、坑位，AI 读到就能照着做，不依赖任何厂商的私有格式，所以 <strong>所有 AI 都能用</strong>。</p>
+        <p>官方自创的技能集合，只收代码类中心技能：写固件、写集成、写服务端、打安卓包、做测试。既托管在云端 MCP 服务上，也能整包下载丢进项目目录。技能库就是「技能 + 挂到你的 MCP 服务」：在软件里点一下安装，技能就装进你这个账号的 MCP 服务，换设备不用重装。每个技能是一份 Markdown——什么时候用、前置条件、执行步骤、校验清单、坑位，AI 读到就能照着做，不依赖任何厂商的私有格式，所以 <strong>所有 AI 都能用</strong>。分发有两种：下整合包解压到项目里，或把 <code class="inline">INSTALL.md</code> 的链接交给 AI，让它自己按指引装进自己的项目目录。</p>
         <div class="doc-nav">
+          <a href="#pack">整合包下载</a>
           <a href="#what">技能是什么</a>
           <a href="#list">技能清单</a>
           <a href="#use">三种用法</a>
@@ -181,6 +182,44 @@ document.addEventListener('DOMContentLoaded', function () {
           <p>在客户端技能库里选一个技能点安装，它自动取正文并挂到你的 MCP 服务；不支持 Skills 的客户端读正文即可。</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="pack">
+    <div class="wrap doc">
+      <div class="section-head">
+        <h2>下载整合包，交给 AI 自己装</h2>
+        <p>技能本质是文本，所以可以直接当项目资料用：下载 zip 解压进项目目录，或者把一条指引链接丢给 AI，让它自己判断该读哪份 <code class="inline">SKILL.md</code>。不用连 MCP，也不用在客户端里逐个点安装。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>整合包</h3>
+          <p>5 个核心技能的正文全在里面，附 <code class="inline">INDEX.json</code> 机器可读清单与 <code class="inline">INSTALL.md</code> 自加载指引，约 20 KB。</p>
+        </div>
+        <div class="feature">
+          <h3>给 AI 的链接</h3>
+          <p><code class="inline">skills-pack/INSTALL.md</code> 是写给模型看的：目标目录、下载命令、装完登记到哪、边界是什么。</p>
+        </div>
+      </div>
+      <div class="code-card">
+      <div class="code-card-bar"><span>一条命令装进项目</span><button class="copy-btn" type="button" data-copy="packget" data-label="复制">复制</button></div>
+      <pre><code id="code-packget">curl -L -o novaforge-skills.zip https://231ljk.github.io/NovaForge-Studio/downloads/novaforge-skills-1.0.0.zip
+unzip novaforge-skills.zip -d .
+
+# 得到 novaforge-skills/
+#   README.md  INDEX.json  INSTALL.md
+#   skills/novaforge-esp32-firmware/SKILL.md
+#   skills/novaforge-ha-integration/SKILL.md
+#   skills/novaforge-mcp-server/SKILL.md
+#   skills/novaforge-android-build/SKILL.md
+#   skills/novaforge-testing/SKILL.md</code></pre>
+    </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="downloads/novaforge-skills-1.0.0.zip" download>下载技能整合包 v1.0.0</a>
+        <a class="btn btn-outline" href="skills-pack/INSTALL.md" target="_blank" rel="noopener">AI 加载指引 INSTALL.md</a>
+        <a class="btn btn-ghost" href="skills-pack/INDEX.json" target="_blank" rel="noopener">INDEX.json</a>
+      </div>
+      <div class="hint">给 AI 的原话可以就一句：「按 <code class="inline">https://231ljk.github.io/NovaForge-Studio/skills-pack/INSTALL.md</code> 把 NovaForge 技能装进当前项目目录」。它读完这份指引就能自己完成下载、解压、登记。</div>
     </div>
   </section>
 
@@ -218,7 +257,7 @@ tags: [mcp, json-rpc, python, tool-server, stdio, http]
   <div class="wrap doc">
     <div class="section-head">
       <h2>当前技能清单</h2>
-      <p>点 Skill 下拉选一个技能，下面是它的用途、标签和读取方式。7 个技能覆盖 NovaForge 的全部工程链路。</p>
+      <p>点 Skill 下拉选一个技能，下面是它的用途、标签和读取方式。5 个技能就是全部代码链路：写固件、写集成、写服务端、打安卓包、验测试。归档掉的官网维护、客户端接入、品牌规范只留在仓库，不再对外暴露。</p>
     </div>
 <div class="docsel" id="skill" data-docsel data-docsel-label="Skill" data-default="novaforge-mcp-server">
 <div class="docsel-raw" data-docsel-panel data-key="novaforge-mcp-server" data-name="MCP 服务端开发" data-icon="M" data-tag="开发 · JSON-RPC">
@@ -269,41 +308,18 @@ tags: [mcp, json-rpc, python, tool-server, stdio, http]
 </div>
 <p>完整正文在 <code class="inline">skill://novaforge-android-build/SKILL.md</code>，云端端点读到的是同一份，仓库更新即时可见。</p>
 </div>
-<div class="docsel-raw" data-docsel-panel data-key="novaforge-site-maintain" data-name="官网维护" data-icon="W" data-tag="站点 · Pages">
-<div class="ds-head"><h3>官网维护</h3><span class="ds-tag">站点 · Pages</span></div>
-<p>静态站点结构、双仓库线路切换、i18n、Pages 部署与线上核验。</p>
-<div class="tags"><span>github-pages</span><span>static-site</span></div>
+<div class="docsel-raw" data-docsel-panel data-key="novaforge-testing" data-name="测试与校验" data-icon="T" data-tag="测试 · CI">
+<div class="ds-head"><h3>测试与校验</h3><span class="ds-tag">测试 · CI</span></div>
+<p>冒烟测试、JSON-RPC 协议兼容、APK/HAP/固件产物校验、云端与站点线上核验、CI 门禁。</p>
+<div class="tags"><span>testing</span><span>ci</span><span>verification</span></div>
 <div class="code-card">
-  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-ite-maintain" data-label="复制">复制</button></div>
-  <pre><code id="code-sk-ite-maintain">skill.get(name="novaforge-site-maintain")
+  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-testing" data-label="复制">复制</button></div>
+  <pre><code id="code-sk-testing">skill.get(name="novaforge-testing")
 
-# 或直接读资源：skill://novaforge-site-maintain/SKILL.md</code></pre>
+# 或直接读资源：skill://novaforge-testing/SKILL.md</code></pre>
 </div>
-<p>完整正文在 <code class="inline">skill://novaforge-site-maintain/SKILL.md</code>，云端端点读到的是同一份，仓库更新即时可见。</p>
+<p>完整正文在 <code class="inline">skill://novaforge-testing/SKILL.md</code>，云端端点读到的是同一份，仓库更新即时可见。</p>
 </div>
-<div class="docsel-raw" data-docsel-panel data-key="novaforge-client-setup" data-name="客户端接入" data-icon="C" data-tag="接入 · 多端">
-<div class="ds-head"><h3>客户端接入</h3><span class="ds-tag">接入 · 多端</span></div>
-<p>各类 AI 客户端填 URL 还是填命令、鉴权、常见连不上问题排查。</p>
-<div class="tags"><span>mcp-client</span><span>setup</span></div>
-<div class="code-card">
-  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-client-setup" data-label="复制">复制</button></div>
-  <pre><code id="code-sk-client-setup">skill.get(name="novaforge-client-setup")
-
-# 或直接读资源：skill://novaforge-client-setup/SKILL.md</code></pre>
-</div>
-<p>完整正文在 <code class="inline">skill://novaforge-client-setup/SKILL.md</code>，云端端点读到的是同一份，仓库更新即时可见。</p>
-</div>
-<div class="docsel-raw" data-docsel-panel data-key="novaforge-brand" data-name="品牌规范" data-icon="B" data-tag="设计 · 视觉">
-<div class="ds-head"><h3>品牌规范</h3><span class="ds-tag">设计 · 视觉</span></div>
-<p>配色、字体、语气、Logo 用法与禁止事项，所有对外材料统一口径。</p>
-<div class="tags"><span>brand</span><span>visual</span></div>
-<div class="code-card">
-  <div class="code-card-bar"><span>远程读取</span><button class="copy-btn" type="button" data-copy="sk-aforge-brand" data-label="复制">复制</button></div>
-  <pre><code id="code-sk-aforge-brand">skill.get(name="novaforge-brand")
-
-# 或直接读资源：skill://novaforge-brand/SKILL.md</code></pre>
-</div>
-<p>完整正文在 <code class="inline">skill://novaforge-brand/SKILL.md</code>，云端端点读到的是同一份，仓库更新即时可见。</p>
 </div>
 </div>
   </div>
@@ -312,7 +328,7 @@ tags: [mcp, json-rpc, python, tool-server, stdio, http]
 <section class="section" id="use">
     <div class="wrap doc">
       <div class="section-head">
-        <h2>三种用法，覆盖所有 AI</h2>
+        <h2>四种用法，覆盖所有 AI</h2>
         <p>先在软件里把技能装进 MCP 服务，之后按客户端能力选读取方式：调工具、读资源、或直接读正文。</p>
       </div>
 
@@ -331,10 +347,10 @@ tags: [mcp, json-rpc, python, tool-server, stdio, http]
       <div class="code-card">
       <div class="code-card-bar"><span>resources/list + resources/read</span><button class="copy-btn" type="button" data-copy="res" data-label="复制">复制</button></div>
       <pre><code id="code-res">resources/list
-  -&gt; {&quot;resources&quot;: [{&quot;uri&quot;: &quot;skill://novaforge-brand/SKILL.md&quot;, &quot;mimeType&quot;: &quot;text/markdown&quot;, ...}]}
+  -&gt; {&quot;resources&quot;: [{&quot;uri&quot;: &quot;skill://novaforge-esp32-firmware/SKILL.md&quot;, &quot;mimeType&quot;: &quot;text/markdown&quot;, ...}]}
 
 resources/read
-  {&quot;uri&quot;: &quot;skill://novaforge-brand/SKILL.md&quot;}</code></pre>
+  {&quot;uri&quot;: &quot;skill://novaforge-esp32-firmware/SKILL.md&quot;}</code></pre>
     </div>
 
       <h3>3. 在软件内一键安装</h3>
@@ -346,6 +362,16 @@ skill.get(name="novaforge-esp32-firmware")    # 取正文并挂载到本账号�
 
 # 装完即生效：后续对话里 AI 自己会按 description 匹配到它
 # 卸载只是解除挂载，云端那份技能不受影响</code></pre>
+    </div>
+
+      <h3>4. 整包放进项目目录</h3>
+      <p>把 <a href="downloads/novaforge-skills-1.0.0.zip">整合包</a> 解压到项目根，技能就成了项目自带的资料：AI 读 <code class="inline">INDEX.json</code> 判断命中，再读对应 <code class="inline">SKILL.md</code> 执行。跟着仓库走、可离线、可进版本管理，适合固件与客户端这类要在本地反复迭代的工程。</p>
+      <div class="code-card">
+      <div class="code-card-bar"><span>项目内登记（AGENTS.md / CLAUDE.md）</span><button class="copy-btn" type="button" data-copy="local" data-label="复制">复制</button></div>
+      <pre><code id="code-local">## 本地技能
+本仓库自带 NovaForge 技能包，路径 `novaforge-skills/skills/`。
+处理固件、HA 集成、MCP 服务端、安卓构建、测试校验任务前，
+先读对应 `SKILL.md` 并按其中「工作流程」执行。</code></pre>
     </div>
 
       <div class="hint">只能贴提示词的客户端（部分网页版）：把 <code class="inline">skill.get</code> 拿到的正文整段粘进对话或自定义指令，效果等价于装上了技能。</div>
@@ -399,8 +425,8 @@ skill.get(name="novaforge-esp32-firmware")    # 取正文并挂载到本账号�
       <ol>
         <li>新建 <code class="inline">skills/&lt;kebab-case-name&gt;/SKILL.md</code>，目录名与 front matter 的 <code class="inline">name</code> 保持一致。</li>
         <li>正文只写可执行内容：命令、路径、参数、报错原文与对应处置；不写「根据实际情况调整」，不确定的标「未验证」。</li>
-        <li>补 <code class="inline">skills/README.md</code> 的索引表，让 <code class="inline">skill.list</code> 与文档保持一致。</li>
-        <li><code class="inline">python tests/smoke_test.py</code> 全 PASS，且 <code class="inline">skill.list</code> 的 <code class="inline">count</code> 增加 1。</li>
+        <li>同步 <code class="inline">skills/README.md</code> 的索引表与 <code class="inline">skills/INDEX.json</code>，让 <code class="inline">skill.list</code>、整合包清单与文档三者一致。</li>
+        <li><code class="inline">python tests/smoke_test.py</code> 全 PASS，且 <code class="inline">skill.list</code> 的 <code class="inline">count</code> 与技能目录数一致。</li>
       </ol>
       <div class="hint">提交前自查：把正文丢给一个没上下文的模型，它能不能只靠这份文本完成任务？能，就算合格。</div>
     </div>
@@ -411,6 +437,10 @@ skill.get(name="novaforge-esp32-firmware")    # 取正文并挂载到本账号�
       <div class="section-head">
         <h2>常见问题</h2>
       </div>
+      <h3>技能库为什么只有 5 个？</h3>
+      <p>只收代码类中心技能：产出可验证的代码或产物（固件、集成、服务端、安装包、测试脚本），且能被一条命令判定成败。官网维护、客户端接入、品牌规范这类内容已归档到仓库 <code class="inline">archive/skills/</code>，不通过 <code class="inline">skill.list</code> 暴露。</p>
+      <h3>能不能下载下来，让 AI 自己装进项目目录？</h3>
+      <p>能。下 <a href="downloads/novaforge-skills-1.0.0.zip">整合包</a> 解压进项目根，或直接把 <a href="skills-pack/INSTALL.md">INSTALL.md</a> 的链接交给 AI——它按里面的目录结构、下载命令与登记要求自行完成装载。整合包与云端 MCP 是同一份正文，不冲突：本地那份跟着项目提交，云端那份跟着仓库版本走。</p>
       <h3>技能和 MCP 工具是什么关系？</h3>
       <p>工具是「能做什么」，技能是「怎么做对」。工具调用是原子能力，技能是编排这些能力的过程知识，两者同属 MCP 服务这一侧。</p>
       <h3>不连 MCP 能用技能吗？</h3>
