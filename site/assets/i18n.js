@@ -27,7 +27,7 @@
       'lang.aria': '切换到英文',
 
       /* ---- Hero ---- */
-      'hero.pill': 'v0.2.0 · 原生版已发布 macOS / iOS / Android / 鸿蒙',
+      'hero.pill': 'v0.2.1 · 桌面端新包已发布 Windows / Linux / macOS',
       'hero.h1': 'NovaForge 官方下载',
       'hero.lede': '<b>Flash</b> 负责固件编译、烧录与串口调试，<b>Studio</b> 内置 AI 用对话生成固件与项目文件。桌面端、手机端与免安装网页版使用同一账号，配置自动同步。',
       'hero.cta.webapp': '打开网页版',
@@ -52,7 +52,7 @@
 
       /* ---- 下载区 ---- */
       'dl.h2': '下载',
-      'dl.p': '按设备选择对应安装包。Windows、Linux、Android、iOS、鸿蒙均已更新为 v0.2.0 版本，账号与微信小程序共用同一套云端账号。',
+      'dl.p': '按设备选择对应安装包。Windows、Linux、macOS 桌面端已更新为 v0.2.1，Android、iOS、鸿蒙为 v0.2.0；账号与微信小程序共用同一套云端账号。',
       'dl.group.desktop': '桌面端',
       'dl.group.mobile': '移动端',
       'dl.group.web': '免安装',
@@ -82,7 +82,7 @@
       'web.sub': 'Chrome / Edge / Safari 最新版',
       'weapp.sub': '微信 8.0 及以上',
 
-      'legacy.note': 'v0.2.0 · 已接入云端账号（与小程序同一套账号）',
+      'legacy.note': 'v0.2.1 · 已接入云端账号（与小程序同一套账号）',
       'arch.apple': 'Apple 芯片',
       'arch.intel': 'Intel',
       'arch.universal': '通用',
@@ -104,7 +104,7 @@
       'btn.releases': '发布页',
 
       'win.note': '安装包已使用本地代码签名证书签名（CN=中文程助手）。首次运行若出现 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。',
-      'mac.note': 'v0.2.0 为原生 SwiftUI 重写。安装包为 ad-hoc 签名、未公证，首次打开需在 Finder 中右键点击 App 选择「打开」，或在「系统设置 → 隐私与安全性」中允许。',
+      'mac.note': 'v0.2.1 为原生 SwiftUI 重写。安装包为 ad-hoc 签名、未公证，首次打开需在 Finder 中右键点击 App 选择「打开」，或在「系统设置 → 隐私与安全性」中允许。',
       'linux.note': 'deb 包使用 sudo dpkg -i 安装；AppImage 下载后赋予可执行权限即可直接运行。',
       'ios.pending': '未签名 IPA，需自行签名后安装。当前 Release 中的 iOS 构建为未签名归档，无法直接安装到 iPhone / iPad；请使用自己的 Apple Developer 证书与描述文件重新签名。',
       'ios.note': '与电脑同一账号互通，蓝牙直连与局域网发现，内置 AI 助手。签名完成后可在 App Store Connect 分发。',
@@ -239,7 +239,7 @@
       'lang.aria': 'Switch to Chinese',
 
       /* ---- Hero ---- */
-      'hero.pill': 'v0.2.0 · Native builds released for macOS / iOS / Android / HarmonyOS',
+      'hero.pill': 'v0.2.1 · New desktop builds released for Windows / Linux / macOS',
       'hero.h1': 'Download NovaForge',
       'hero.lede': '<b>Flash</b> handles firmware compilation, flashing and serial debugging. <b>Studio</b> embeds AI to generate firmware and project files from a conversation. Desktop, mobile and the no-install web version share one account, so settings sync automatically.',
       'hero.cta.webapp': 'Open web version',
@@ -264,7 +264,7 @@
 
       /* ---- download ---- */
       'dl.h2': 'Download',
-      'dl.p': 'Pick the installer for your device. Windows, Linux, Android, iOS and HarmonyOS all ship v0.2.0 builds; accounts are shared with the WeChat mini program.',
+      'dl.p': 'Pick the installer for your device. Windows, Linux and macOS desktop builds are now v0.2.1; Android, iOS and HarmonyOS ship v0.2.0. Accounts are shared with the WeChat mini program.',
       'dl.group.desktop': 'Desktop',
       'dl.group.mobile': 'Mobile',
       'dl.group.web': 'No install',
@@ -294,7 +294,7 @@
       'web.sub': 'Latest Chrome / Edge / Safari',
       'weapp.sub': 'WeChat 8.0 and above',
 
-      'legacy.note': 'v0.2.0 · Cloud accounts enabled (same account pool as the mini program)',
+      'legacy.note': 'v0.2.1 · Cloud accounts enabled (same account pool as the mini program)',
       'arch.apple': 'Apple Silicon',
       'arch.intel': 'Intel',
       'arch.universal': 'Universal',
@@ -316,7 +316,7 @@
       'btn.releases': 'releases page',
 
       'win.note': 'The installer is signed with a local code-signing certificate (CN=中文程助手). If SmartScreen appears on first run, choose “More info → Run anyway”.',
-      'mac.note': 'v0.2.0 is a native SwiftUI rewrite. The builds are ad-hoc signed and not notarized: on first launch, right-click the app in Finder and choose “Open”, or allow it under System Settings → Privacy & Security.',
+      'mac.note': 'v0.2.1 is a native SwiftUI rewrite. The builds are ad-hoc signed and not notarized: on first launch, right-click the app in Finder and choose “Open”, or allow it under System Settings → Privacy & Security.',
       'linux.note': 'Install the deb with sudo dpkg -i; for the AppImage, make it executable and run it directly.',
       'ios.pending': 'Unsigned IPA — you must sign it yourself before installing. The iOS build in this Release is an unsigned archive that cannot be installed on iPhone / iPad directly; re-sign it with your own Apple Developer certificate and provisioning profile.',
       'ios.note': 'Shares one account with desktop, direct Bluetooth connection and LAN discovery, with the AI assistant built in. After signing it can be distributed via App Store Connect.',
