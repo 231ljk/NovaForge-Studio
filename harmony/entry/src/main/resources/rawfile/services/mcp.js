@@ -214,7 +214,7 @@ window.NF = window.NF || {};
   }
 
   function clientConfig(acc) {
-    var url = (acc && acc.serverUrl) || 'https://your-instance.deno.net/mcp';
+    var url = (acc && acc.serverUrl) || 'https://novaforge-mcp.novaforge-mcp.workers.dev/mcp';
     return JSON.stringify(
       {
         mcpServers: {
