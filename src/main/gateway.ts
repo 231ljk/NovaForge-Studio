@@ -350,13 +350,14 @@ export class GatewayService {
         return
       }
 
-      // 手机端取 MCP 接入信息（令牌按当前邮箱账号 + AI 身份签发，与桌面端一致）
+      // 手机端取 MCP 接入信息（本机发起，云端实例签名；邮箱账号是身份根，AI 挂在它下面）
       if (url.pathname === '/api/mcp/access') {
-        send(200, { ok: true, access: mcpService.access(this.accounts) })
+        const access = await mcpService.access(this.accounts)
+        send(access.error && !access.token ? 502 : 200, { ok: !!access.token, access })
         return
       }
       if (url.pathname === '/api/mcp/rotate' && req.method === 'POST') {
-        const r = mcpService.rotate(this.accounts)
+        const r = await mcpService.rotate(this.accounts)
         send(r.ok ? 200 : 400, { ok: r.ok, access: r.access, error: r.error })
         return
       }
