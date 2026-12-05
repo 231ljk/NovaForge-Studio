@@ -1,0 +1,38 @@
+# NovaForge
+
+> NovaForge 是把 ESP32 固件开发、设备控制与 AI 接入做成一件事的开放平台。同一套邮箱账号下提供五件资产：桌面与移动软件、微信小程序、MCP 服务器、技能库、Home Assistant 社区集成。设备侧不需要 MQTT Broker，AI 侧客户端不需要本地运行时。
+
+## 站点结构
+
+- [开放平台](https://231ljk.github.io/NovaForge-Studio/index.html)：五件套总览与全部入口
+- [MCP 服务](https://231ljk.github.io/NovaForge-Studio/mcp.html)：云端 MCP 端点、各客户端配置、工具清单、安全模型
+- [技能库](https://231ljk.github.io/NovaForge-Studio/skills.html)：官方 SKILL.md 技能集合，经 MCP 的 skill.list / skill.search / skill.get 暴露
+- [HA 社区集成](https://231ljk.github.io/NovaForge-Studio/ha.html)：custom_components 自定义集成，mDNS 自动发现，HACS 可装
+- [下载](https://231ljk.github.io/NovaForge-Studio/download.html)：桌面端、移动端、浏览器插件
+
+## MCP 服务器
+
+- 端点：`https://novaforge-mcp.pages.dev/mcp`
+- 传输：Streamable HTTP，无状态，只处理 `POST /mcp` 的 JSON-RPC
+- 鉴权：必须携带 `Authorization: Bearer <令牌>`，无令牌返回 401；令牌在 NovaForge 软件内登录邮箱账号后换取，由服务端签名，客户端不可自行生成
+- 健康检查：`GET https://novaforge-mcp.pages.dev/healthz`
+- 官方 Registry 登记名：`io.github.231ljk/novaforge-mcp`（版本 0.3.0，状态 active）
+- Registry 查询：`GET https://registry.modelcontextprotocol.io/v0.1/servers?search=novaforge`
+- 仓库：https://github.com/231ljk/novaforge-mcp
+
+### 工具
+
+托管端点对外开放只读技能工具 `skill.list`、`skill.search`、`skill.get`，以及资源读取 `skill://<技能名>/SKILL.md`。工作区读写（`workspace.list`、`code.write`、`code.scaffold`、`code.run`、`kb.search`）与设备控制（`device.list`、`device.state`、`device.set`、`ha.call_service`）只在自建实例中按配置开放。
+
+## 身份模型
+
+用户邮箱账号是唯一身份根，AI 身份挂在账号下由服务端自动生成，客户端只持有地址与令牌，不持有服务端文件。换设备只需重新换一次令牌，AI 身份与已装技能不变。
+
+## Home Assistant
+
+固件内置局域网 HTTP API 与 mDNS 广播（服务类型 `_novaforge._tcp`），集成安装后自动发现设备，输出引脚生成 switch、输入引脚生成 binary_sensor，硬件 ID 由芯片 MAC 派生。2.0 起使用统一 NovaForge 账号，登录后把本机 HA 地址写入云端家庭通讯录供其它端发现。
+
+## 约定
+
+- 该服务为社区项目，Home Assistant 集成为社区集成，不属于 Home Assistant core 官方集成。
+- MCP Registry 只登记服务位置与鉴权要求，不托管代码，也不存放任何可用令牌。
