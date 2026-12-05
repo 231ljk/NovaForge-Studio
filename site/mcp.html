@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="section-head">
       <h2>怎么接入</h2>
       <p>默认走远程：服务端在托管平台上跑，客户端只填一个 URL。展开右侧下拉切换接入方式。</p>
-      <p class="hint">需要自己的域名就在云账号里建一次实例（入口 <code class="inline">deploy/deno/main.ts</code>、分支 <code class="inline">main</code>），拿到形如 <code class="inline">&lt;project&gt;.&lt;org&gt;.deno.net</code> 的地址后替换下面的占位域名；全程在云控制台操作，不碰本机。</p>
+      <p class="hint">官方托管实例已上线，直接用下面给出的地址即可；需要独立域名就在自己的云账号里建一次实例（入口 <code class="inline">deploy/cloudflare/worker.ts</code>、分支 <code class="inline">main</code>），拿到形如 <code class="inline">&lt;worker&gt;.&lt;subdomain&gt;.workers.dev</code> 的地址后替换下面的域名；全程在云控制台或 CI 里完成，不碰本机。</p>
     </div>
 <div class="docsel" id="connect" data-docsel data-docsel-label="Access" data-default="remote">
 <div class="docsel-raw" data-docsel-panel data-key="remote" data-name="远程接入" data-icon="R" data-tag="推荐 · 不下载任何文件">
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <pre><code id="code-cfg-remote">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://&lt;your-project&gt;.deno.net/mcp",
+      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 <ol>
   <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
-  <li><code class="inline">url</code> 填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
+  <li><code class="inline">url</code> 填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
   <li>令牌在软件里登录邮箱账号后获取，贴进 <code class="inline">headers.Authorization</code>，格式 <code class="inline">Bearer &lt;令牌&gt;</code></li>
   <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> 即接入成功</li>
   <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
@@ -227,20 +227,23 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="ds-head"><h3>自建云端实例</h3><span class="ds-tag">独立域名 · 独立配额</span></div>
 <p>需要独立域名、独立配额或私有工作区时，把同一份服务端部署到你自己的云账号里。它依然跑在服务器上，客户端侧配置与托管端点完全一致——还是只填一个 URL，客户端本机不产生任何服务端文件。</p>
 <div class="code-card">
-  <div class="code-card-bar"><span>部署步骤（Deno Deploy 控制台）</span><button class="copy-btn" type="button" data-copy="cfg-cloud" data-label="复制">复制</button></div>
-  <pre><code id="code-cfg-cloud"># 1. 打开 https://dash.deno.com/new → Deploy from GitHub
-# 2. 授权并选择仓库：231ljk/novaforge-mcp
-# 3. Entrypoint：deploy/deno/main.ts      分支：main
-# 4. 项目 Settings → Environment Variables 里加实例配置
-NOVAFORGE_MCP_TOKEN=&lt;实例访问令牌&gt;
-NOVAFORGE_HA_URL=
-NOVAFORGE_HA_TOKEN=
+  <div class="code-card-bar"><span>部署步骤（Cloudflare Workers）</span><button class="copy-btn" type="button" data-copy="cfg-cloud" data-label="复制">复制</button></div>
+  <pre><code id="code-cfg-cloud"># 1. 在自己的 Cloudflare 账号里注册一次 workers.dev 子域名
+#    Workers &amp; Pages → 设置 → 子域名
+# 2. 仓库 231ljk/novaforge-mcp 的 Actions 里跑 deploy 工作流
+#    Actions → Deploy remote MCP (Cloudflare Workers) → Run workflow
+# 3. 也可以在本地部署（工作目录 deploy/cloudflare）
+CLOUDFLARE_API_TOKEN=&lt;API 令牌&gt; npx wrangler@4 deploy
+# 4. 实例配置走 Cloudflare Secret
+npx wrangler secret put NOVAFORGE_MCP_TOKEN
+npx wrangler secret put NOVAFORGE_HA_URL
+npx wrangler secret put NOVAFORGE_HA_TOKEN
 # 5. 部署完成后自检
-curl https://&lt;project&gt;.&lt;org&gt;.deno.net/health</code></pre>
+curl https://&lt;worker&gt;.&lt;subdomain&gt;.workers.dev/healthz</code></pre>
 </div>
 <ol>
-  <li>实例域名由平台分配，形如 <code class="inline">&lt;project&gt;.&lt;org&gt;.deno.net</code>，也可能是你绑定的自定义域名，不要照抄示例里的占位</li>
-  <li><code class="inline">/health</code> 返回 ok 说明实例已起；再让客户端拉一次 <code class="inline">tools/list</code></li>
+  <li>实例域名由平台分配，形如 <code class="inline">&lt;worker&gt;.&lt;subdomain&gt;.workers.dev</code>，也可以绑定自定义域名，不要照抄示例里的占位</li>
+  <li><code class="inline">/healthz</code> 返回 ok 说明实例已起；再让客户端拉一次 <code class="inline">tools/list</code></li>
   <li>实例升级只动云端：仓库 <code class="inline">main</code> 分支有新提交时重新部署即可，客户端那条 URL 不变</li>
 </ol>
 <div class="hint">实例的工作区、HA 凭证都配在云端环境变量里，不写进客户端配置，也不随客户端分发。</div>
@@ -261,7 +264,7 @@ curl https://&lt;project&gt;.&lt;org&gt;.deno.net/health</code></pre>
 <p>远程方式一行命令注册，不落任何本地文件。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>Claude Code CLI</span><button class="copy-btn" type="button" data-copy="cc-cli" data-label="复制">复制</button></div>
-  <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://&lt;your-project&gt;.deno.net/mcp
+  <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://novaforge-mcp.novaforge-mcp.workers.dev/mcp
 
 # 验证
 claude mcp list</code></pre>
@@ -282,7 +285,7 @@ claude mcp list</code></pre>
   <pre><code id="code-cd-json">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://&lt;your-project&gt;.deno.net/mcp",
+      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -299,7 +302,7 @@ claude mcp list</code></pre>
   <pre><code id="code-cur-json">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://&lt;your-project&gt;.deno.net/mcp",
+      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -317,7 +320,7 @@ claude mcp list</code></pre>
   <pre><code id="code-vs-json">{
   "servers": {
     "novaforge": {
-      "url": "https://&lt;your-project&gt;.deno.net/mcp",
+      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -332,7 +335,7 @@ claude mcp list</code></pre>
 <p>Connectors 只接受公网 HTTPS 地址，所以填云端端点；实例地址本身就在公网上，不需要额外通道。</p>
 <ol>
   <li>设置 → Connectors → 新建，类型选 MCP / 远程服务</li>
-  <li>URL 填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
+  <li>URL 填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
   <li>需要鉴权时填软件内获取的令牌，公开只读端点可留空</li>
   <li>在对话里 @ 该连接器，看到技能工具可用即成功</li>
 </ol>
@@ -346,7 +349,7 @@ claude mcp list</code></pre>
   <pre><code id="code-db-json">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://&lt;your-project&gt;.deno.net/mcp",
+      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -361,7 +364,7 @@ claude mcp list</code></pre>
 <p>马维斯用 <code class="inline">mcp_install</code> 直接挂载云端服务，装完即在该账号的 AI 身份下常驻，换设备不用重装。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>远程安装</span><button class="copy-btn" type="button" data-copy="mv-cmd" data-label="复制">复制</button></div>
-  <pre><code id="code-mv-cmd">mcp_install(url="https://&lt;your-project&gt;.deno.net/mcp", name="novaforge")</code></pre>
+  <pre><code id="code-mv-cmd">mcp_install(url="https://novaforge-mcp.novaforge-mcp.workers.dev/mcp", name="novaforge")</code></pre>
 </div>
 <div class="hint">装完先调 <code class="inline">skill.list</code> 自检，返回 7 个技能说明链路正常；随后可直接在技能库里装单个技能。</div>
 </div>
@@ -369,7 +372,7 @@ claude mcp list</code></pre>
 <div class="ds-head"><h3>微信开发者工具</h3><span class="ds-tag">IDE 侧 · 填同一个地址</span></div>
 <p>微信开发者工具是小程序与小游戏的开发环境，连 MCP 的是它挂载的 AI 助手，地址与其它客户端是同一个云端端点；小程序运行时不直连 MCP，服务端令牌也不进代码包。</p>
 <ol>
-  <li>在开发者工具的 AI 助手 / 插件里找到 MCP 设置，类型选 <code class="inline">HTTP</code>，地址填 <code class="inline">https://&lt;your-project&gt;.deno.net/mcp</code></li>
+  <li>在开发者工具的 AI 助手 / 插件里找到 MCP 设置，类型选 <code class="inline">HTTP</code>，地址填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
   <li>入口名称随版本变化；当前版本没有自定义 MCP 入口时，按下面这条走服务端转发</li>
   <li>转发时后端带令牌请求云端端点，再把 <code class="inline">skill.get</code> 拿到的正文回给开发侧，前端只拿到结果</li>
 </ol>
@@ -381,7 +384,7 @@ claude mcp list</code></pre>
   "params": { "name": "skill.list", "arguments": {} }
 }
 
-# 后端再向 https://&lt;your-project&gt;.deno.net/mcp 发起同样的 JSON-RPC 请求</code></pre>
+# 后端再向 https://novaforge-mcp.novaforge-mcp.workers.dev/mcp 发起同样的 JSON-RPC 请求</code></pre>
 </div>
 <div class="hint">令牌只放在后端环境变量或云端实例配置里，不要写进小程序代码包——代码包会被下载和反编译。</div>
 </div>
