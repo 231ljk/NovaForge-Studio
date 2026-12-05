@@ -155,10 +155,11 @@ document.addEventListener('DOMContentLoaded', function () {
   <section class="section" id="hero">
     <div class="wrap">
       <div class="section-head">
-        <span class="pill"><span class="dot"></span>MCP 2025-06-18 · 云端托管 · 零第三方依赖</span>
+        <span class="pill"><span class="dot"></span>官方 MCP Registry 已收录 · 云端托管 · 零第三方依赖</span>
         <h1>NovaForge MCP 服务</h1>
         <p>服务端常驻云端，任何支持 MCP 的 AI 客户端连一次地址就能用：让 AI 在云端工作区里写代码、生成脚手架、跑白名单构建命令、检索项目文档与技能，并通过 Home Assistant 读写设备状态。客户端不装运行时、不保存服务端文件。</p>
         <div class="doc-nav">
+          <a href="#registry">官方 Registry</a>
           <a href="#quickstart">固定配置</a>
           <a href="#clients">客户端配置</a>
           <a href="#tools">工具清单</a>
@@ -189,6 +190,47 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
   </section>
 
+  <section class="section" id="registry">
+    <div class="wrap doc">
+      <div class="section-head">
+        <h2>官方 MCP Registry 已收录</h2>
+        <p>本服务已在模型上下文协议官方 Registry 登记，登记名 <code class="inline">io.github.231ljk/novaforge-mcp</code>，当前版本 <code class="inline">0.3.0</code>，状态 active。Registry 只登记"服务在哪里、怎么装"，不托管代码；令牌仍由本站签发。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>元数据上游</h3>
+          <p>在官方 Registry 登记一次，下游聚合站与编辑器市场会定时抓取，不必逐家提交。</p>
+        </div>
+        <div class="feature">
+          <h3>免域名登记</h3>
+          <p><code class="inline">io.github.*</code> 命名空间以 GitHub 身份授信，端点可直接登记 <code class="inline">pages.dev</code>。</p>
+        </div>
+        <div class="feature">
+          <h3>安装方式标准化</h3>
+          <p>清单里声明 <code class="inline">streamable-http</code> 远端与 Bearer 凭据要求，客户端按清单自动填地址。</p>
+        </div>
+        <div class="feature">
+          <h3>官网仍是主入口</h3>
+          <p>Registry 处于 preview，条目可能重置；地址与令牌规则以本页为准。</p>
+        </div>
+      </div>
+
+      <h3>三条使用路径</h3>
+      <div class="table-wrap">
+        <table class="req-table">
+          <thead><tr><th>路径</th><th>怎么做</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>Registry 查询</td><td><code class="inline">GET https://registry.modelcontextprotocol.io/v0.1/servers?search=novaforge</code></td><td>返回清单原文，可核对端点与版本</td></tr>
+            <tr><td>VS Code 市场</td><td>设置开启 <code class="inline">chat.mcp.gallery.enabled</code> → 扩展市场搜 <code class="inline">@mcp novaforge</code></td><td>装完仍需填一次软件内换取的令牌</td></tr>
+            <tr><td>手动配置</td><td>照下方固定 JSON 粘贴</td><td>所有客户端通用，最稳</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hint">Registry 条目只描述服务位置与鉴权要求，不含任何可用令牌。无论从哪条路径装进来，最后一步都是在 <code class="inline">headers.Authorization</code> 填自己账号换来的令牌——这是账号归属的依据，不能共用、也不能代填。</div>
+      <div class="hint">路线图：接入 MCP 授权规范（OAuth 2.1 + 动态客户端注册 + <code class="inline">/.well-known</code> 发现），让客户端弹一次授权页即可接入，替代复制令牌。该能力尚在开发，上线后本页会注明。</div>
+    </div>
+  </section>
+
   <section class="section" id="quickstart">
   <div class="wrap doc">
     <div class="section-head">
@@ -206,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <pre><code id="code-cfg-remote">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
+      "url": "https://novaforge-mcp.pages.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -216,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 <ol>
   <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
-  <li><code class="inline">url</code> 填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
+  <li><code class="inline">url</code> 填 <code class="inline">https://novaforge-mcp.pages.dev/mcp</code></li>
   <li>令牌在软件里登录邮箱账号后换取，贴进 <code class="inline">headers.Authorization</code>，格式 <code class="inline">Bearer &lt;令牌&gt;</code>；令牌由云端实例签名，服务端验签后据此认定这个 AI 属于哪个邮箱账号</li>
   <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> 即接入成功</li>
   <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
@@ -247,6 +289,7 @@ curl https://&lt;worker&gt;.&lt;subdomain&gt;.workers.dev/healthz</code></pre>
   <li>实例升级只动云端：仓库 <code class="inline">main</code> 分支有新提交时重新部署即可，客户端那条 URL 不变</li>
 </ol>
 <div class="hint">实例的工作区、HA 凭证都配在云端环境变量里，不写进客户端配置，也不随客户端分发。</div>
+<div class="hint">官方托管实例现运行在 Cloudflare Pages Functions，端点为 <code class="inline">https://novaforge-mcp.pages.dev</code>；上面 Workers 写法仍可用于自建，两者客户端配置完全相同，只是平台不同。</div>
 </div>
 </div>
   </div>
@@ -264,7 +307,7 @@ curl https://&lt;worker&gt;.&lt;subdomain&gt;.workers.dev/healthz</code></pre>
 <p>远程方式一行命令注册，不落任何本地文件。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>Claude Code CLI</span><button class="copy-btn" type="button" data-copy="cc-cli" data-label="复制">复制</button></div>
-  <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://novaforge-mcp.novaforge-mcp.workers.dev/mcp
+  <pre><code id="code-cc-cli">claude mcp add --transport http novaforge https://novaforge-mcp.pages.dev/mcp
 
 # 验证
 claude mcp list</code></pre>
@@ -285,7 +328,7 @@ claude mcp list</code></pre>
   <pre><code id="code-cd-json">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
+      "url": "https://novaforge-mcp.pages.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -302,7 +345,7 @@ claude mcp list</code></pre>
   <pre><code id="code-cur-json">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
+      "url": "https://novaforge-mcp.pages.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -320,7 +363,7 @@ claude mcp list</code></pre>
   <pre><code id="code-vs-json">{
   "servers": {
     "novaforge": {
-      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
+      "url": "https://novaforge-mcp.pages.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -335,7 +378,7 @@ claude mcp list</code></pre>
 <p>Connectors 只接受公网 HTTPS 地址，所以填云端端点；实例地址本身就在公网上，不需要额外通道。</p>
 <ol>
   <li>设置 → Connectors → 新建，类型选 MCP / 远程服务</li>
-  <li>URL 填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
+  <li>URL 填 <code class="inline">https://novaforge-mcp.pages.dev/mcp</code></li>
   <li>必须填软件内换取的令牌——托管端点不支持匿名访问，不填会返回 401</li>
   <li>在对话里 @ 该连接器，看到技能工具可用即成功</li>
 </ol>
@@ -349,7 +392,7 @@ claude mcp list</code></pre>
   <pre><code id="code-db-json">{
   "mcpServers": {
     "novaforge": {
-      "url": "https://novaforge-mcp.novaforge-mcp.workers.dev/mcp",
+      "url": "https://novaforge-mcp.pages.dev/mcp",
       "headers": {
         "Authorization": "Bearer &lt;软件内获取的令牌&gt;"
       }
@@ -364,7 +407,7 @@ claude mcp list</code></pre>
 <p>马维斯用 <code class="inline">mcp_install</code> 直接挂载云端服务，装完即在该账号的 AI 身份下常驻，换设备不用重装。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>远程安装</span><button class="copy-btn" type="button" data-copy="mv-cmd" data-label="复制">复制</button></div>
-  <pre><code id="code-mv-cmd">mcp_install(url="https://novaforge-mcp.novaforge-mcp.workers.dev/mcp", name="novaforge")</code></pre>
+  <pre><code id="code-mv-cmd">mcp_install(url="https://novaforge-mcp.pages.dev/mcp", name="novaforge")</code></pre>
 </div>
 <div class="hint">装完先调 <code class="inline">skill.list</code> 自检，返回 5 个技能说明链路正常；随后可直接在技能库里装单个技能。</div>
 </div>
@@ -372,7 +415,7 @@ claude mcp list</code></pre>
 <div class="ds-head"><h3>微信开发者工具</h3><span class="ds-tag">IDE 侧 · 填同一个地址</span></div>
 <p>微信开发者工具是小程序与小游戏的开发环境，连 MCP 的是它挂载的 AI 助手，地址与其它客户端是同一个云端端点；小程序运行时不直连 MCP，服务端令牌也不进代码包。</p>
 <ol>
-  <li>在开发者工具的 AI 助手 / 插件里找到 MCP 设置，类型选 <code class="inline">HTTP</code>，地址填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
+  <li>在开发者工具的 AI 助手 / 插件里找到 MCP 设置，类型选 <code class="inline">HTTP</code>，地址填 <code class="inline">https://novaforge-mcp.pages.dev/mcp</code></li>
   <li>入口名称随版本变化；当前版本没有自定义 MCP 入口时，按下面这条走服务端转发</li>
   <li>转发时后端带令牌请求云端端点，再把 <code class="inline">skill.get</code> 拿到的正文回给开发侧，前端只拿到结果</li>
 </ol>
@@ -384,7 +427,7 @@ claude mcp list</code></pre>
   "params": { "name": "skill.list", "arguments": {} }
 }
 
-# 后端再向 https://novaforge-mcp.novaforge-mcp.workers.dev/mcp 发起同样的 JSON-RPC 请求</code></pre>
+# 后端再向 https://novaforge-mcp.pages.dev/mcp 发起同样的 JSON-RPC 请求</code></pre>
 </div>
 <div class="hint">令牌只放在后端环境变量或云端实例配置里，不要写进小程序代码包——代码包会被下载和反编译。</div>
 </div>
@@ -501,7 +544,7 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
         <h2>常见问题</h2>
       </div>
       <h3>客户端里连上了，但工具列表是空的？</h3>
-      <p>先在浏览器里打开实例的 <code class="inline">/health</code>，确认返回 ok；再核对客户端填的地址结尾是 <code class="inline">/mcp</code>，并且请求方式是 <code class="inline">POST</code>。地址错、少了路径、或实例还在部署中，都会得到空列表。</p>
+      <p>先在浏览器里打开实例的 <code class="inline">/healthz</code>，确认返回 <code class="inline">{"ok":true}</code>；再核对客户端填的地址结尾是 <code class="inline">/mcp</code>，并且请求方式是 <code class="inline">POST</code>。地址错、少了路径、或实例还在部署中，都会得到空列表。</p>
       <h3>返回 401 / 403？</h3>
       <p>请求没带令牌、令牌过期，或者令牌不是服务端签发的。桌面端在 NovaForge Studio 里登录邮箱账号后换取，移动端在 Android / HarmonyOS / iOS 的 App 内直接创建；拿到后复制到客户端 <code class="inline">headers.Authorization</code>（<code class="inline">Bearer &lt;令牌&gt;</code>）。手写或篡改的令牌验签一定失败，不要自己编。</p>
       <h3>为什么 <code class="inline">code.run</code> 报被拒绝？</h3>
@@ -509,9 +552,11 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
       <h3>设备工具报 HA 未配置？</h3>
       <p>需要同时设置 <code class="inline">NOVAFORGE_HA_URL</code> 与 <code class="inline">NOVAFORGE_HA_TOKEN</code>（HA 个人资料页底部的长期访问令牌）。只配其中一个也会报错，改完需重新部署实例。</p>
       <h3>为什么 HTTP 模式下 GET /mcp 返回 405？</h3>
-      <p>本实现是无状态服务端，只处理 <code class="inline">POST /mcp</code> 的 JSON-RPC，不需要 SSE 长连接。健康检查请用 <code class="inline">GET /health</code>。</p>
-      <h3>能上 MCP Registry 吗？</h3>
-      <p>可以，走远端条目：仓库已带 <code class="inline">server.json</code> 清单，登记的是云端端点地址而不是本机命令。托管端点只开放只读技能工具，且必须带软件内换取的令牌，登记后填一次 URL 加令牌即可用。</p>
+      <p>本实现是无状态服务端，只处理 <code class="inline">POST /mcp</code> 的 JSON-RPC，不需要 SSE 长连接。健康检查请用 <code class="inline">GET /healthz</code>。</p>
+      <h3>在 MCP Registry 里搜到了，装完为什么还要填令牌？</h3>
+      <p>Registry 是公开的元数据目录，只声明服务地址与鉴权要求，不能存放私人凭据。所以装进来只解决"地址填什么"，令牌仍要在软件内登录邮箱账号后换取，再贴进 <code class="inline">headers.Authorization</code>。这样每个账号的调用都归到自己名下。</p>
+      <h3>从 Registry 装的和官网配的是同一个服务吗？</h3>
+      <p>是同一个。端点固定为 <code class="inline">https://novaforge-mcp.pages.dev/mcp</code>，Registry 清单与本站示例指向同一地址；任一渠道升级都不改变这条 URL。</p>
     </div>
   </section>
 
