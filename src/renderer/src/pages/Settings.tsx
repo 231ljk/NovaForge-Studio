@@ -38,7 +38,7 @@ export function Settings(): React.ReactElement {
   const [codeLeft, setCodeLeft] = useState(0)
   const codeTimer = useRef<number | null>(null)
   const [codeTip, setCodeTip] = useState('')
-  // —— MCP 服务接入（令牌由软件按账号 + AI 身份签发）——
+  // —— MCP 服务接入（本机发起，云端实例签名，邮箱账号与 AI 同源绑定）——
   const [mcp, setMcp] = useState<McpAccess | null>(null)
   const [mcpUrl, setMcpUrl] = useState('')
   const [mcpShow, setMcpShow] = useState(false)
@@ -320,7 +320,7 @@ export function Settings(): React.ReactElement {
     await refresh()
   }
 
-  // —— MCP 服务接入（令牌在软件内签发）——
+  // —— MCP 服务接入（向云端换取签名）——
   const saveMcpUrl = async (): Promise<void> => {
     if (mcpBusy) return
     const url = mcpUrl.trim()
@@ -348,7 +348,7 @@ export function Settings(): React.ReactElement {
       const res = await window.api.mcpRotate()
       setMcp(res.access)
       setMcpShow(true)
-      if (res.ok) notify('已重置令牌，旧令牌立即失效', 'success')
+      if (res.ok) notify('已向云端换取新签名，AI 身份不变', 'success')
       else notify(res.error ?? '重置失败', 'error')
     } catch (err) {
       notify(`重置失败：${String(err)}`, 'error')
@@ -628,13 +628,15 @@ export function Settings(): React.ReactElement {
         <div className="section-head">
           <h3>MCP 服务（云端实例）</h3>
           <span className={`badge ${mcp?.signedIn ? 'ok' : ''}`}>
-            {mcp?.signedIn ? '已签发' : '待登录'}
+            {mcp?.signedIn ? '已接入' : '待登录'}
           </span>
         </div>
 
         <div className="muted small" style={{ marginBottom: 10 }}>
-          令牌由软件按「邮箱账号 + AI 身份」签发。客户端只填服务地址和这里的令牌，服务端工作区、
-          技能、配额都在云端实例里，不落在本机硬盘上。
+          令牌在本机发起，由云端实例签名校验：没有令牌或令牌不合法，服务端一律拒绝。
+          邮箱账号是身份根，AI 身份（{mcp?.aiId ?? 'ai_xxxxxxxx'}）挂在这个账号下面，
+          服务端验签后据此判断这个 AI 属于哪个邮箱账号。客户端只填服务地址和这里的令牌，
+          工作区、技能、配额都在云端实例里，不落在本机硬盘上。
         </div>
 
         <span className="muted small" style={{ display: 'block', marginBottom: 4 }}>
@@ -671,6 +673,18 @@ export function Settings(): React.ReactElement {
               <div >
                 <span className="muted small">签发设备</span>
                 <b className="mono break">{mcp.device || '—'}</b>
+              </div>
+              <div >
+                <span className="muted small">令牌有效期</span>
+                <b className="mono break">
+                  {mcp.expiresAt ? new Date(mcp.expiresAt).toLocaleString() : '未设期限'}
+                </b>
+              </div>
+              <div >
+                <span className="muted small">云端绑定</span>
+                <b className="mono break">
+                  {mcp.binding === 'kv' ? '邮箱 ↔ AI 已登记（可吊销）' : '仅签名校验（无绑定存储）'}
+                </b>
               </div>
             </div>
 
