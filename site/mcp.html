@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="docsel-raw" data-docsel-panel data-key="remote" data-name="远程接入" data-icon="R" data-tag="推荐 · 不下载任何文件">
 <div class="ds-head"><h3>远程接入</h3><span class="ds-tag">推荐 · 不下载任何文件</span></div>
 <p>服务端跑在托管平台上，客户端只填一个 URL。没有 clone，没有 Python，没有 PYTHONPATH，也没有需要同步到本地的服务端工作文件。</p>
-<p class="hint">配置用标准形态：<code class="inline">url</code> + <code class="inline">headers.Authorization</code>，不写 <code class="inline">type</code>，也不写 <code class="inline">Accept</code>。公开只读端点把 <code class="inline">headers</code> 整段删掉即可。</p>
+<p class="hint">配置用标准形态：<code class="inline">url</code> + <code class="inline">headers.Authorization</code>，不写 <code class="inline">type</code>，也不写 <code class="inline">Accept</code>。<code class="inline">headers</code> 不能省——托管端点强制校验令牌，不填或填错一律 401。</p>
 <div class="code-card">
   <div class="code-card-bar"><span>远程 MCP 配置</span><button class="copy-btn" type="button" data-copy="cfg-remote" data-label="复制">复制</button></div>
   <pre><code id="code-cfg-remote">{
@@ -217,11 +217,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <ol>
   <li>在客户端的 MCP 设置里新建远程服务，类型选 <code class="inline">HTTP</code> / <code class="inline">Streamable HTTP</code></li>
   <li><code class="inline">url</code> 填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
-  <li>令牌在软件里登录邮箱账号后获取，贴进 <code class="inline">headers.Authorization</code>，格式 <code class="inline">Bearer &lt;令牌&gt;</code></li>
+  <li>令牌在软件里登录邮箱账号后换取，贴进 <code class="inline">headers.Authorization</code>，格式 <code class="inline">Bearer &lt;令牌&gt;</code>；令牌由云端实例签名，服务端验签后据此认定这个 AI 属于哪个邮箱账号</li>
   <li>保存后让客户端拉一次 <code class="inline">tools/list</code>，返回 <code class="inline">skill.list</code> / <code class="inline">skill.search</code> / <code class="inline">skill.get</code> 即接入成功</li>
   <li>要读整份技能正文，直接读资源 <code class="inline">skill://&lt;技能名&gt;/SKILL.md</code></li>
 </ol>
-<div class="hint">托管端点只提供技能库这类只读能力，内容直接在云端读，仓库更新即可见。写文件、跑命令、控设备、调 HA 这些接触实例资源的工具，在你自建的云端实例里按配置开放。</div>
+<div class="hint">托管端点只提供技能库这类只读能力，内容直接在云端读，仓库更新即可见；但调用必须带有效令牌，服务端不接受匿名请求。写文件、跑命令、控设备、调 HA 这些接触实例资源的工具，在你自建的云端实例里按配置开放。</div>
 </div>
 <div class="docsel-raw" data-docsel-panel data-key="cloud" data-name="自建云端实例" data-icon="S" data-tag="独立域名 · 独立配额">
 <div class="ds-head"><h3>自建云端实例</h3><span class="ds-tag">独立域名 · 独立配额</span></div>
@@ -336,7 +336,7 @@ claude mcp list</code></pre>
 <ol>
   <li>设置 → Connectors → 新建，类型选 MCP / 远程服务</li>
   <li>URL 填 <code class="inline">https://novaforge-mcp.novaforge-mcp.workers.dev/mcp</code></li>
-  <li>需要鉴权时填软件内获取的令牌，公开只读端点可留空</li>
+  <li>必须填软件内换取的令牌——托管端点不支持匿名访问，不填会返回 401</li>
   <li>在对话里 @ 该连接器，看到技能工具可用即成功</li>
 </ol>
 <div class="hint">地址必须是公网 HTTPS；服务端文件始终留在云端，客户端不保存副本。</div>
@@ -477,8 +477,8 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
         <li><strong>用过即生成 AI 身份</strong>：账号第一次调用本服务时，服务端在这个账号下挂一个 AI 身份；之后每次调用都归到该身份名下。</li>
         <li><strong>用 AI 指纹判定是哪个 AI</strong>：客户端标识、调用特征与凭据共同构成稳定指纹，用来判断这次调用来自哪一个 AI，而不是用来识别自然人。</li>
         <li><strong>一个账号一个 AI 身份</strong>：AI 身份是服务端的一条记录，不是可登录的用户账号——没有密码、没有登录入口，别的用户也登不进去。</li>
-        <li><strong>令牌在软件里取，不在客户端自造</strong>：身份挂在邮箱账号下，令牌由软件统一发放——登录邮箱账号后，软件里显示属于这个身份的令牌，复制到客户端的 <code class="inline">headers.Authorization</code> 即可；换设备重新取一次，不必每台机器各配一套，也不允许自己编。</li>
-        <li><strong>哪端能签发</strong>：桌面端在 NovaForge Studio 里签发一次即可，其余桌面客户端共用这一份令牌；移动端 Android、HarmonyOS、iOS 每个 App 内都能直接创建、查看、重置令牌，不需要连电脑端、也不需要在别的设备上配对。</li>
+        <li><strong>令牌在软件里换，不在客户端自造</strong>：软件按当前登录的邮箱账号算出 AI 身份，向云端实例换取一份签名令牌——签名密钥只在服务端，客户端伪造不出。把令牌复制到客户端的 <code class="inline">headers.Authorization</code> 即可；换设备重新换一次，AI 身份不变，也不允许自己编。</li>
+        <li><strong>哪端能换</strong>：桌面端在 NovaForge Studio 里换一次即可，其余桌面客户端共用这一份令牌；移动端 Android、HarmonyOS、iOS 每个 App 内都能直接创建、查看、重置令牌，不需要连电脑端、也不需要在别的设备上配对。所有端换签时都带着同一个邮箱账号，服务端据此把 AI 挂到同一个账号下面。</li>
         <li><strong>技能与配额挂在身份下</strong>：技能安装、调用记录、频率配额都记在这个身份上，所以软件里装一次，多端都在。</li>
       </ul>
       <div class="table-wrap">
@@ -503,7 +503,7 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
       <h3>客户端里连上了，但工具列表是空的？</h3>
       <p>先在浏览器里打开实例的 <code class="inline">/health</code>，确认返回 ok；再核对客户端填的地址结尾是 <code class="inline">/mcp</code>，并且请求方式是 <code class="inline">POST</code>。地址错、少了路径、或实例还在部署中，都会得到空列表。</p>
       <h3>返回 401 / 403？</h3>
-      <p>请求没带令牌或带错了。桌面端在 NovaForge Studio 里登录邮箱账号后签发，移动端在 Android / HarmonyOS / iOS 的 App 内直接创建；拿到后复制到客户端 <code class="inline">headers.Authorization</code>（<code class="inline">Bearer &lt;令牌&gt;</code>）。不要自己编，也不要每个客户端各配一套——同一个身份只用同一份令牌。</p>
+      <p>请求没带令牌、令牌过期，或者令牌不是服务端签发的。桌面端在 NovaForge Studio 里登录邮箱账号后换取，移动端在 Android / HarmonyOS / iOS 的 App 内直接创建；拿到后复制到客户端 <code class="inline">headers.Authorization</code>（<code class="inline">Bearer &lt;令牌&gt;</code>）。手写或篡改的令牌验签一定失败，不要自己编。</p>
       <h3>为什么 <code class="inline">code.run</code> 报被拒绝？</h3>
       <p>命令执行默认关闭。在实例环境变量里设 <code class="inline">NOVAFORGE_MCP_ALLOW_EXEC=1</code>，且命令首个 token 必须在白名单里；带路径的写法（如 <code class="inline">python.exe</code>）会先取文件名再比对。</p>
       <h3>设备工具报 HA 未配置？</h3>
@@ -511,7 +511,7 @@ NOVAFORGE_HA_TOKEN=&lt;HA 长期访问令牌&gt;</code></pre>
       <h3>为什么 HTTP 模式下 GET /mcp 返回 405？</h3>
       <p>本实现是无状态服务端，只处理 <code class="inline">POST /mcp</code> 的 JSON-RPC，不需要 SSE 长连接。健康检查请用 <code class="inline">GET /health</code>。</p>
       <h3>能上 MCP Registry 吗？</h3>
-      <p>可以，走远端条目：仓库已带 <code class="inline">server.json</code> 清单，登记的是云端端点地址而不是本机命令。托管端点是公开只读的，登记后任何客户端填一次 URL 就能用。</p>
+      <p>可以，走远端条目：仓库已带 <code class="inline">server.json</code> 清单，登记的是云端端点地址而不是本机命令。托管端点只开放只读技能工具，且必须带软件内换取的令牌，登记后填一次 URL 加令牌即可用。</p>
     </div>
   </section>
 
