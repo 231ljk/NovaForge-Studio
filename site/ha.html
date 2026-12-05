@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NovaForge for Home Assistant — 官方集成</title>
-<meta name="description" content="NovaForge 官方 Home Assistant 集成：固件内置局域网 HTTP API 与 mDNS 广播，自动发现设备、生成开关与传感器实体，无需 MQTT Broker，也不用刷第三方固件。2.0 起使用统一 NovaForge 账号，手机端自动发现家庭。">
+<title>NovaForge for Home Assistant — 社区集成（HACS）</title>
+<meta name="description" content="NovaForge Home Assistant 社区集成（custom component，非 core 官方集成）：固件内置局域网 HTTP API 与 mDNS 广播，自动发现设备、生成开关与传感器实体，无需 MQTT Broker，也不用刷第三方固件。2.0 起使用统一 NovaForge 账号，手机端自动发现家庭。">
 <meta name="theme-color" content="#008a7f">
 <meta property="og:title" content="NovaForge for Home Assistant">
 <meta property="og:description" content="自动发现 ESP32 设备，无需 MQTT Broker；统一账号登录后手机端免填地址">
@@ -41,13 +41,13 @@
     <div class="wrap">
       <div class="section-head">
         <h1>NovaForge for Home Assistant</h1>
-        <p>NovaForge Studio 的官方 Home Assistant 社区集成。用 NovaForge 编译并烧录的 ESP32 固件内置局域网 HTTP API 与 mDNS 广播，安装本集成后 Home Assistant 会<strong>自动发现设备</strong>并创建开关 / 传感器实体——不需要 MQTT Broker，也不用刷 ESPHome、Tasmota 等第三方固件。</p>
+        <p>NovaForge Studio 的 Home Assistant 社区集成（<code>custom_components</code> 自定义集成，不是 Home Assistant core 官方集成）。用 NovaForge 编译并烧录的 ESP32 固件内置局域网 HTTP API 与 mDNS 广播，安装本集成后 Home Assistant 会<strong>自动发现设备</strong>并创建开关 / 传感器实体——不需要 MQTT Broker，也不用刷 ESPHome、Tasmota 等第三方固件。</p>
         <p>
           <a class="btn" href="downloads/novaforge-ha-2.0.0.zip" download>下载完整源码（zip）</a>
           <a class="btn btn-ghost" href="#install">查看安装步骤</a>
           <a class="btn btn-ghost" href="https://github.com/231ljk/ha-novaforg" target="_blank" rel="noopener">GitHub 仓库</a>
         </p>
-        <p class="muted">源码包为官方 2.0.0 版，解压后把 <code>novaforge</code> 文件夹放进 HA 的 <code>custom_components/</code> 即可，无需 git、无需命令行。</p>
+        <p class="muted">源码包为 2.0.0 版，解压后把 <code>novaforge</code> 文件夹放进 HA 的 <code>custom_components/</code> 即可，无需 git、无需命令行。</p>
       </div>
 
       <div class="feature-grid">
@@ -79,8 +79,8 @@
       </div>
       <div class="feature-grid">
         <div class="feature">
-          <h3>Home Assistant 集成</h3>
-          <p>官方 2.0.0 完整源码，含统一账号、自动发现、开关与传感器实体。</p>
+          <h3>Home Assistant 社区集成</h3>
+          <p>2.0.0 完整源码，含统一账号、自动发现、开关与传感器实体。</p>
           <p><a class="btn" href="downloads/novaforge-ha-2.0.0.zip" download>下载 HA 集成源码</a></p>
           <p class="muted">文件名：novaforge-ha-2.0.0.zip</p>
         </div>
@@ -91,6 +91,30 @@
           <p class="muted">加载方法见 <a href="extension.html">插件说明页</a></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="dist">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>分发形态</h2>
+        <p>先说清楚它是什么，免得装错地方。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>社区集成</h3>
+          <p>代码在 <code>custom_components/novaforge</code>，由本项目维护，不进 Home Assistant 核心仓库。</p>
+        </div>
+        <div class="feature">
+          <h3>两条安装路径</h3>
+          <p>下载 zip 手工复制，或在 HACS 里把仓库加为自定义 Integration。</p>
+        </div>
+        <div class="feature">
+          <h3>不依赖云端设备侧</h3>
+          <p>设备在局域网内直连，HA 与设备互访即可；只有统一账号登录会访问云端。</p>
+        </div>
+      </div>
+      <p class="muted">尚未进入 HACS 默认库，因此需要手动添加仓库；审核通过后可直接搜到，安装步骤不变。</p>
     </div>
   </section>
 
@@ -111,7 +135,7 @@
         <li>打开「设置 → 设备与服务 → 添加集成」，搜索 <strong>NovaForge</strong>，按提示输入邮箱密码</li>
       </ol>
 
-      <h3>方式二：HACS 自定义仓库</h3>
+      <h3>方式二：HACS 自定义仓库（推荐给用 HACS 的人）</h3>
       <ol>
         <li>打开 HACS → 右上角菜单 → <strong>Custom repositories</strong></li>
         <li>仓库地址填 <code>https://github.com/231ljk/ha-novaforg</code>，类别选 <strong>Integration</strong></li>
