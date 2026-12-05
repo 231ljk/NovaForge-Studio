@@ -1,8 +1,8 @@
 /* NovaForge 软件版 · MCP 接入（手机端）
  *
- * 令牌在这台手机上生成，不需要电脑端参与：邮箱账号是身份根，AI 身份挂在账号下。
- * 同一个邮箱账号在这台设备上只会有一个 AI 身份与一套令牌，重置令牌即换新的一套。
- * 所有移动端（Android / HarmonyOS / iOS）共用本文件，因此每个移动端软件都能自己创建令牌。
+ * 令牌在这台手机上发起，签名由云端实例背书：邮箱账号是身份根，AI 身份挂在账号下。
+ * 同一个邮箱账号在一台设备上只有一套令牌；换设备不换 AI 身份，服务端按签名里的 AI 指纹判定归属。
+ * 所有移动端（Android / HarmonyOS / iOS）共用本文件。
  */
 window.NF = window.NF || {};
 
@@ -135,20 +135,45 @@ window.NF = window.NF || {};
     return 'ai_' + sha256Hex(key + '|novaforge-ai').slice(0, 16);
   }
 
+
   // ---------------- 存储 ----------------
+
+  var DEFAULT_SERVER = 'https://novaforge-mcp.novaforge-mcp.workers.dev';
+
+  function normalizeServer(url) {
+    var v = String(url || '').trim();
+    if (!v) return DEFAULT_SERVER;
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    v = v.replace(/\/+$/, '').replace(/\/mcp$/i, '');
+    return v.replace(/\/+$/, '');
+  }
+
+  function emptyCfg(extra) {
+    var base = {
+      account: '', aiId: '', token: '', device: deviceName(), deviceId: '',
+      serverUrl: DEFAULT_SERVER, issuedAt: '', expiresAt: 0, binding: '', error: ''
+    };
+    var k;
+    for (k in extra || {}) {
+      if (Object.prototype.hasOwnProperty.call(extra, k)) base[k] = extra[k];
+    }
+    return base;
+  }
 
   function read() {
     var raw = NF.storage.getJSON(KEY, null);
-    if (!raw || typeof raw !== 'object') {
-      return { account: '', aiId: '', token: '', device: '', serverUrl: '', issuedAt: '' };
-    }
+    if (!raw || typeof raw !== 'object') return emptyCfg(null);
     return {
       account: raw.account || '',
       aiId: raw.aiId || '',
       token: raw.token || '',
-      device: raw.device || '',
-      serverUrl: raw.serverUrl || '',
-      issuedAt: raw.issuedAt || ''
+      device: raw.device || deviceName(),
+      deviceId: raw.deviceId || '',
+      serverUrl: raw.serverUrl || DEFAULT_SERVER,
+      issuedAt: raw.issuedAt || '',
+      expiresAt: Number(raw.expiresAt || 0),
+      binding: raw.binding || '',
+      error: ''
     };
   }
 
@@ -156,55 +181,113 @@ window.NF = window.NF || {};
     NF.storage.set(KEY, JSON.stringify(cfg));
   }
 
-  /** 取当前令牌；账号变了或还没有令牌时就地签发一套新的 */
+  // ---------------- 换取签名 ----------------
+
+  function randomDeviceId() {
+    return sha256Hex(deviceName() + '|' + String(Math.random()) + '|' + String(Date.now())).slice(0, 16);
+  }
+
+  function postJson(url, body, token) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!res.ok || !data || !data.ok) {
+          throw new Error((data && (data.message || data.error)) || ('HTTP ' + res.status));
+        }
+        return data;
+      });
+    });
+  }
+
+  /** 读本机缓存的令牌（同步，界面渲染用）；没有则返回带 error 的空配置 */
   function access() {
-    var account = currentAccount();
     var stored = read();
+    var account = currentAccount();
     if (!account) {
-      var empty = { account: '', aiId: '', token: '', device: '', serverUrl: stored.serverUrl, issuedAt: '' };
-      empty.error = '请先登录账号，令牌签发在账号下面';
-      return empty;
+      return emptyCfg({ serverUrl: stored.serverUrl, deviceId: stored.deviceId, error: '请先登录账号，令牌挂在邮箱账号下面' });
     }
-    if (stored.token && stored.account === account) return stored;
-    var fresh = {
-      account: account,
-      aiId: deriveAiId(account),
-      token: newToken(),
-      device: deviceName(),
-      serverUrl: stored.serverUrl || '',
-      issuedAt: new Date().toISOString()
-    };
-    write(fresh);
-    return fresh;
+    if (!stored.token || stored.account !== account) {
+      return emptyCfg({
+        account: account, aiId: deriveAiId(account),
+        serverUrl: stored.serverUrl, deviceId: stored.deviceId,
+        error: '还没有这个账号的令牌，点「创建令牌」向云端换取'
+      });
+    }
+    if (stored.expiresAt && stored.expiresAt <= Date.now()) {
+      return emptyCfg({
+        account: account, aiId: stored.aiId || deriveAiId(account),
+        serverUrl: stored.serverUrl, deviceId: stored.deviceId,
+        error: '令牌已过期，点「重置令牌」重新换取'
+      });
+    }
+    return stored;
   }
 
-  /** 重置令牌：换一套新的，AI 身份不变 */
-  function rotate() {
+  /** 向云端实例换取签名并保存 */
+  function create() {
     var account = currentAccount();
-    if (!account) throw new Error('请先登录账号');
+    if (!account) return Promise.reject(new Error('请先登录账号，令牌挂在邮箱账号下面'));
     var stored = read();
-    var fresh = {
-      account: account,
+    var server = normalizeServer(stored.serverUrl);
+    var deviceId = stored.deviceId || randomDeviceId();
+    return postJson(server + '/v1/ai/sign', {
+      email: account,
       aiId: deriveAiId(account),
-      token: newToken(),
-      device: deviceName(),
-      serverUrl: stored.serverUrl || '',
-      issuedAt: new Date().toISOString()
-    };
-    write(fresh);
-    return fresh;
+      deviceId: deviceId,
+      deviceName: deviceName()
+    }).then(function (data) {
+      var cfg = {
+        account: account,
+        aiId: data.aiId || deriveAiId(account),
+        token: String(data.token || ''),
+        device: deviceName(),
+        deviceId: deviceId,
+        serverUrl: server,
+        issuedAt: new Date().toISOString(),
+        expiresAt: Number(data.expiresAt || 0),
+        binding: String(data.binding || 'stateless'),
+        error: ''
+      };
+      write(cfg);
+      return cfg;
+    });
   }
 
+  /** 重置令牌：向云端重新换一份签名，AI 身份不变 */
+  function rotate() {
+    var stored = read();
+    write(emptyCfg({
+      account: '', device: stored.device || deviceName(), deviceId: stored.deviceId || '',
+      serverUrl: stored.serverUrl
+    }));
+    return create();
+  }
+
+  /** 吊销：通知云端把该 AI 身份下的令牌全部作废，并清空本机令牌 */
   function revoke() {
     var stored = read();
-    write({ account: '', aiId: '', token: '', device: '', serverUrl: stored.serverUrl || '', issuedAt: '' });
+    var token = stored.token;
+    var server = normalizeServer(stored.serverUrl);
+    var done = token
+      ? postJson(server + '/v1/ai/revoke', {}, token).then(function () { return true; }, function () { return false; })
+      : Promise.resolve(false);
+    return done.then(function (ok) {
+      write(emptyCfg({ device: deviceName(), deviceId: stored.deviceId || '', serverUrl: server }));
+      return ok;
+    });
   }
 
   function setServerUrl(url) {
     var stored = read();
-    stored.serverUrl = String(url || '').trim().replace(/\/+$/, '');
-    write(stored);
-    return stored;
+    write(emptyCfg({ device: stored.device || deviceName(), deviceId: stored.deviceId || '', serverUrl: normalizeServer(url) }));
+    return read();
   }
 
   function maskToken(token) {
@@ -214,12 +297,12 @@ window.NF = window.NF || {};
   }
 
   function clientConfig(acc) {
-    var url = (acc && acc.serverUrl) || 'https://novaforge-mcp.novaforge-mcp.workers.dev/mcp';
+    var base = normalizeServer(acc && acc.serverUrl);
     return JSON.stringify(
       {
         mcpServers: {
           novaforge: {
-            url: url,
+            url: base + '/mcp',
             headers: { Authorization: 'Bearer ' + ((acc && acc.token) || '<软件内获取的令牌>') }
           }
         }
@@ -231,12 +314,14 @@ window.NF = window.NF || {};
   NF.mcp = {
     read: read,
     access: access,
+    create: create,
     rotate: rotate,
     revoke: revoke,
     setServerUrl: setServerUrl,
     maskToken: maskToken,
     clientConfig: clientConfig,
     deviceName: deviceName,
+    normalizeServer: normalizeServer,
     deriveAiId: deriveAiId,
     currentAccount: currentAccount
   };
