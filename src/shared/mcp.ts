@@ -2,8 +2,8 @@
  * MCP 服务接入（云端实例）
  *
  * 模型约定：
- *  - 邮箱账号是唯一身份根，AI 身份挂在账号下，一个账号一个 AI 身份；
- *  - 令牌由软件按「账号 + AI 身份」签发，不在任何客户端各自生成；
+ *  - 邮箱账号是唯一身份根，AI 身份挂在账号下，一个账号一个 AI 身份（ai_xxxx 由邮箱派生）；
+ *  - 令牌由本机发起、由云端实例签名（`nf1.<payload>.<signature>`），服务端验签后才认这份令牌；
  *  - 客户端只需要两样东西：服务地址 + 软件里取到的令牌（Authorization: Bearer <token>）；
  *  - 服务端工作文件、工作区、技能、配额都在云端实例里，不落到本机硬盘。
  */
@@ -15,7 +15,7 @@ export interface McpAccess {
   email: string | null
   /** 该账号下的 AI 身份指纹（一个账号一个 AI 身份） */
   aiId: string | null
-  /** 云端 MCP 服务地址 */
+  /** 云端 MCP 服务根地址（不含 /mcp） */
   serverUrl: string
   /** 明文令牌（仅本机展示用，落盘为 safeStorage 加密串） */
   token: string
@@ -25,6 +25,10 @@ export interface McpAccess {
   issuedAt: number
   /** 最近一次重置时间 */
   rotatedAt: number
+  /** 令牌到期时间（云端签名里带的有效期） */
+  expiresAt: number
+  /** 云端绑定状态：kv = 邮箱↔AI 已登记，stateless = 仅签名校验 */
+  binding: string
   /** 本机设备名，便于在多设备里区分 */
   device: string
   error?: string
@@ -42,7 +46,9 @@ export function mcpClientConfig(access: McpAccess): string {
     {
       mcpServers: {
         novaforge: {
-          url: access.serverUrl || 'https://<你的实例域名>/mcp',
+          url: access.serverUrl
+            ? `${access.serverUrl.replace(/\/+$/, '')}/mcp`
+            : 'https://novaforge-mcp.novaforge-mcp.workers.dev/mcp',
           headers: { Authorization: `Bearer ${access.token || '<软件内获取的令牌>'}` },
         },
       },
