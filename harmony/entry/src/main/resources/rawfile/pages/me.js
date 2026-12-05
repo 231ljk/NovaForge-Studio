@@ -102,19 +102,26 @@ window.NF = window.NF || {};
     }).join('');
   }
 
+  function fmtExpire(ts) {
+    if (!ts) return '未设期限';
+    var d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '未设期限';
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
   function renderMcp() {
     var acc = ui.mcpAccess;
     var account = NF.mcp.currentAccount();
 
     if (!account) {
       return '<div class="row"><div class="row-main"><span class="row-label">未登录账号</span>' +
-          '<span class="row-desc">' + NF.esc(ui.mcpError || '令牌签发在邮箱账号下面，先登录再创建') + '</span></div>' +
+          '<span class="row-desc">' + NF.esc(ui.mcpError || '令牌挂在邮箱账号下面，先登录再获取') + '</span></div>' +
           '<div class="row-value-wrap"><span class="row-value">待登录</span></div></div>';
     }
 
     if (!acc || !acc.token) {
       return '<div class="row"><div class="row-main"><span class="row-label">尚未创建令牌</span>' +
-          '<span class="row-desc">' + NF.esc(ui.mcpError || '为本机账号创建一套 MCP 访问令牌') + '</span></div></div>' +
+          '<span class="row-desc">' + NF.esc(ui.mcpError || '向云端实例换一份属于本账号的令牌') + '</span></div></div>' +
         '<div class="connection-form">' +
           '<div class="connect-button" id="mcp-create">' + (ui.mcpBusy ? '创建中…' : '创建令牌') + '</div>' +
         '</div>';
@@ -131,6 +138,8 @@ window.NF = window.NF || {};
         '<div class="row-value-wrap"><span class="row-value">' + (ui.mcpShow ? '可见' : '已隐藏') + '</span></div></div>' +
       '<div class="row"><div class="row-main"><span class="row-label">签发设备</span>' +
         '<span class="row-desc">' + NF.esc(acc.device || '—') + '</span></div></div>' +
+      '<div class="row"><div class="row-main"><span class="row-label">令牌有效期</span>' +
+        '<span class="row-desc">' + NF.esc(fmtExpire(acc.expiresAt)) + (acc.binding === 'kv' ? ' · 邮箱与 AI 已绑定' : ' · 仅签名校验') + '</span></div></div>' +
       '<div class="row"><div class="row-main"><span class="row-label">实例地址</span>' +
         '<span class="row-desc">' + NF.esc(acc.serverUrl || '未填写') + '</span></div></div>' +
       '<div class="connection-form">' +
@@ -286,16 +295,35 @@ window.NF = window.NF || {};
     ui.mcpBusy = true;
     ui.mcpError = '';
     refreshDom();
-    try {
-      ui.mcpAccess = NF.mcp.access();
+    NF.mcp.create().then(function (cfg) {
+      ui.mcpAccess = cfg;
       ui.mcpShow = true;
-      NF.toast('已创建，令牌在本机签发');
-    } catch (err) {
+      NF.toast('已获取，令牌由云端实例签名');
+    }).catch(function (err) {
       ui.mcpError = String((err && err.message) || err);
       NF.toast(ui.mcpError);
-    }
-    ui.mcpBusy = false;
+    }).then(function () {
+      ui.mcpBusy = false;
+      refreshDom();
+    });
+  }
+
+  function rotateMcp() {
+    if (ui.mcpBusy) return;
+    ui.mcpBusy = true;
+    ui.mcpError = '';
     refreshDom();
+    NF.mcp.rotate().then(function (cfg) {
+      ui.mcpAccess = cfg;
+      ui.mcpShow = true;
+      NF.toast('已重置，AI 身份不变');
+    }).catch(function (err) {
+      ui.mcpError = String((err && err.message) || err);
+      NF.toast(ui.mcpError);
+    }).then(function () {
+      ui.mcpBusy = false;
+      refreshDom();
+    });
   }
 
   function saveMcpBase() {
@@ -304,19 +332,25 @@ window.NF = window.NF || {};
     try {
       NF.mcp.setServerUrl(input.value);
       ui.mcpAccess = NF.mcp.access();
-      NF.toast('实例地址已保存');
+      ui.mcpError = (ui.mcpAccess && ui.mcpAccess.error) || '';
+      NF.toast('实例地址已保存，点「创建令牌」重新换取');
     } catch (err) {
       NF.toast(String((err && err.message) || err));
     }
+    ui.mcpShow = false;
     refreshDom();
   }
 
   function revokeMcp() {
-    NF.mcp.revoke();
-    ui.mcpAccess = null;
-    ui.mcpShow = false;
-    NF.toast('已撤销，旧令牌作废');
-    refreshDom();
+    ui.mcpBusy = true;
+    NF.mcp.revoke().then(function (ok) {
+      ui.mcpAccess = null;
+      ui.mcpShow = false;
+      NF.toast(ok ? '已吊销，云端旧令牌全部作废' : '本机令牌已删除（云端未确认吊销）');
+    }).then(function () {
+      ui.mcpBusy = false;
+      refreshDom();
+    });
   }
 
   async function loadTencent() {
