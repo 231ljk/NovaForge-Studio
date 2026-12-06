@@ -231,6 +231,77 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
   </section>
 
+  <section class="section" id="remote-mcp">
+    <div class="wrap doc">
+      <div class="section-head">
+        <h2>NovaForge Remote MCP</h2>
+        <p>与桌面端 NovaForge Remote 同源的 MCP 服务：传输固定为 Streamable HTTP，鉴权直接使用 NovaForge 云端账号，不再单独发一套令牌。适合把远程桌面、文件互传、屏幕截图这类端侧能力接给自己的 AI 客户端。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>账号即身份</h3>
+          <p>Bearer 直接使用云端账号令牌，服务端把邮箱账号认定为调用方，端侧授权面板按账号展示。</p>
+        </div>
+        <div class="feature">
+          <h3>标准 Streamable HTTP</h3>
+          <p><code class="inline">POST</code> / <code class="inline">GET</code> / <code class="inline">DELETE /mcp</code>，默认监听 <code class="inline">127.0.0.1:8766</code>，客户端只填一条 URL。</p>
+        </div>
+        <div class="feature">
+          <h3>可发现</h3>
+          <p><code class="inline">/.well-known/novaforge-remote</code> 返回鉴权方式、账号端点、令牌前缀与会话有效期。</p>
+        </div>
+        <div class="feature">
+          <h3>端侧工具族</h3>
+          <p>统一以 <code class="inline">novaforge_*</code> 命名：打开面板、建连、截图、桌面动作、文件传输。</p>
+        </div>
+      </div>
+
+      <h3>端点</h3>
+      <div class="table-wrap">
+        <table class="req-table">
+          <thead><tr><th>端点</th><th>方法</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">/mcp</code></td><td>POST / GET / DELETE</td><td>Streamable HTTP 会话，工具与资源都走这里</td></tr>
+            <tr><td><code class="inline">/health</code></td><td>GET</td><td>健康检查，返回名称、版本、传输方式与端点</td></tr>
+            <tr><td><code class="inline">/.well-known/novaforge-remote</code></td><td>GET</td><td>服务发现，含鉴权说明、账号端点与会话有效期</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>两种令牌</h3>
+      <div class="table-wrap">
+        <table class="req-table">
+          <thead><tr><th>令牌</th><th>形态</th><th>校验方式</th></tr></thead>
+          <tbody>
+            <tr><td>云端账号令牌</td><td><code class="inline">nfacct.&lt;email&gt;.&lt;签发时间&gt;.&lt;会话令牌&gt;</code></td><td>先本地核对 30 天有效期，再调用统一账号服务的 <code class="inline">session-verify</code> 复核会话</td></tr>
+            <tr><td>本地部署令牌</td><td><code class="inline">nfr_*</code></td><td>与启动参数 <code class="inline">--http-token</code> 或环境变量 <code class="inline">NOVAFORGE_MCP_TOKEN</code> 比对</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>本地起一个实例</h3>
+      <div class="code-card">
+        <div class="code-card-bar"><span>启动与自检</span><button class="copy-btn" type="button" data-copy="cfg-remote-mcp" data-label="复制">复制</button></div>
+        <pre><code id="code-cfg-remote-mcp"># 仓库 231ljk/NovaForge-Remote 的 apps/mcp
+cd apps/mcp
+npm ci
+npm run build
+
+# 起 HTTP 模式：账号令牌与本地令牌都会校验
+node dist/main.js serve --http \
+  --http-port 8766 \
+  --http-token &lt;本地部署令牌&gt; \
+  --cloud-endpoint &lt;统一账号服务地址&gt;
+
+# 自检
+curl http://127.0.0.1:8766/health
+curl http://127.0.0.1:8766/.well-known/novaforge-remote</code></pre>
+      </div>
+      <div class="hint">无令牌请求一律 401，响应体里的 <code class="inline">reason</code> 与 <code class="inline">mode</code> 指明是哪一类令牌校验失败：<code class="inline">malformed_account_token</code> 是令牌结构不对，<code class="inline">ACCOUNT_SESSION_EXPIRED</code> 是会话过期，<code class="inline">BAD_CREDENTIALS</code> 是账号服务判定会话无效。</div>
+      <div class="hint">这套服务当前随源码仓库提供，尚未发布到公共 npm registry；桌面端安装包内置同一套代码。</div>
+    </div>
+  </section>
+
   <section class="section" id="quickstart">
   <div class="wrap doc">
     <div class="section-head">
