@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NovaForge Remote 下载 — 远程桌面 / 文件互传 / 自建服务器</title>
+<meta name="description" content="NovaForge Remote 是独立的跨设备远程控制产品：Windows、macOS、Linux、Android、iOS 全平台，自有账号统一登录，可连接官方服务器或自建服务器。">
+<meta name="theme-color" content="#008a7f">
+<meta property="og:title" content="NovaForge Remote 下载">
+<meta property="og:description" content="跨设备远程桌面、文件互传与远程应用，支持官方服务器与自建服务器">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/chrome.css?v=20261201">
+<style>
+/* Remote 页专用：与站点其它页面互不影响 */
+.rm-hero-visual .mock-title { letter-spacing: 0; }
+.rm-server-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 18px;
+}
+.rm-server-card {
+  border: 1px solid var(--line-strong); border-radius: 16px;
+  padding: 18px 20px; background: var(--surface, #fff);
+}
+.rm-server-card h4 { margin: 0 0 6px; font-size: 15.5px; }
+.rm-server-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
+.rm-server-card code {
+  display: inline-block; margin-top: 8px; padding: 3px 8px;
+  border-radius: 6px; background: rgba(0,138,127,.08);
+  color: var(--brand); font-size: 12.5px;
+}
+.rm-tag-line { margin-top: 10px; font-size: 12px; color: var(--ink-3, #7a8a89); }
+.rm-split-note {
+  margin-top: 14px; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  font-size: 13px; color: var(--ink-2); line-height: 1.7;
+}
+</style>
+</head>
+<body>
+
+<header class="nf-topbar">
+  <div class="nf-topbar-inner">
+    <a class="nf-brand" href="index.html" aria-label="NovaForge 开放平台">
+      <span class="nf-badge">NF</span>
+      <span class="nf-brand-name">NovaForge</span>
+    </a>
+    <nav class="nf-nav" aria-label="主导航">
+      <a href="index.html">开放平台</a>
+      <a href="download.html#download">下载</a>
+      <a href="remote.html" aria-current="page">Remote</a>
+      <a href="ha.html">HA 集成</a>
+      <a href="extension.html">浏览器插件</a>
+      <a href="mcp.html">MCP 服务</a>
+      <a href="skills.html">技能库</a>
+      <a href="download.html#faq">常见问题</a>
+    </nav>
+    <div class="nf-actions"><a class="nf-btn" href="app/">打开网页版</a></div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="pill">
+          <span class="dot"></span>
+          <span>独立产品 · 全平台构建已就绪</span>
+        </span>
+        <h1>NovaForge Remote</h1>
+        <p class="lede">
+          跨设备远程桌面、文件互传与远程应用。Windows / macOS / Linux / Android / iOS 全平台，
+          使用 NovaForge 自有账号统一登录，可连接官方服务器，也可以接入你自己搭的服务器。
+        </p>
+        <p class="rm-split-note">
+          Remote 与 <b>Flash</b>（固件烧录）、<b>Studio</b>（AI 编程）是三个独立产品，分别下载、分别安装、互不覆盖。
+          本页只提供 NovaForge Remote 的安装包。
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+            <span>选择平台下载</span>
+          </a>
+          <a class="btn btn-outline btn-lg" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        </div>
+
+        <p class="hero-note">源码仓库：<a href="https://github.com/231ljk/NovaForge-Remote" target="_blank" rel="noopener">231ljk/NovaForge-Remote</a> · 遵循 GPL-3.0-only</p>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mock-window">
+          <div class="mock-bar">
+            <span class="mock-dots"><i></i><i></i><i></i></span>
+            <span class="mock-title">NovaForge Remote — 我的设备</span>
+            <span class="mock-badge">远程</span>
+          </div>
+          <div class="mock-body">
+            <aside class="mock-side">
+              <span class="mock-side-title">设备</span>
+              <span class="mock-file is-active">办公室 PC</span>
+              <span class="mock-file">家里的 Mac</span>
+              <span class="mock-file">教室一体机</span>
+              <span class="mock-side-title">服务器</span>
+              <span class="mock-file">官方 · signal.novaforge.dev</span>
+              <span class="mock-file">自建 · 我的服务器</span>
+            </aside>
+            <div class="mock-main"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>下载 NovaForge Remote</h2>
+        <p class="section-sub">安装包统一发布在 GitHub Releases，按平台选择对应文件即可。所有安装包来自同一份源码与同一条构建流水线。</p>
+      </div>
+
+      <!-- 桌面端 -->
+      <div class="dl-group">
+        <h3 class="dl-group-title">桌面端</h3>
+        <div class="dl-grid">
+
+          <article class="dl-card" data-platform="windows">
+            <div class="dl-card-head">
+              <span class="dl-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              </span>
+              <div class="dl-card-title">
+                <h4>Windows</h4>
+                <p>Windows 10 及以上 · x64 / x86</p>
+                <p>安装后可作为控制端或被控端</p>
+              </div>
+              <span class="dl-badge">Windows</span>
+            </div>
+            <ul class="dl-files">
+              <li>
+                <div class="f-info">
+                  <span class="f-name">NovaForge Remote 安装包</span>
+                  <span class="f-meta">安装包 · .exe</span>
+                </div>
+                <a class="btn btn-primary btn-sm" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">前往下载</a>
+              </li>
+            </ul>
+            <details class="dl-note">
+              <summary>安装说明</summary>
+              <div class="dl-note-body">
+                <p>首次运行若出现 SmartScreen 提示，选择「更多信息 → 仍要运行」即可完成安装。</p>
+                <p>安装目录默认 <code>C:\Program Files\NovaForge Remote</code>，与服务、托盘程序一并安装。</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="dl-card" data-platform="macos">
+            <div class="dl-card-head">
+              <span class="dl-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              </span>
+              <div class="dl-card-title">
+                <h4>macOS</h4>
+                <p>Apple 芯片（arm64）/ Intel（x86_64）</p>
+                <p>两种架构分别构建，按机型选择</p>
+              </div>
+              <span class="dl-badge">macOS</span>
+            </div>
+            <ul class="dl-files">
+              <li>
+                <div class="f-info">
+                  <span class="f-name">NovaForge Remote</span>
+                  <span class="f-meta">安装包 · .app / .dmg</span>
+                </div>
+                <a class="btn btn-primary btn-sm" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">前往下载</a>
+              </li>
+            </ul>
+            <details class="dl-note">
+              <summary>安装说明</summary>
+              <div class="dl-note-body">
+                <p>未签名构建首次打开需在「系统设置 → 隐私与安全性」中允许运行；被控端需要授予屏幕录制与辅助功能权限。</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="dl-card" data-platform="linux">
+            <div class="dl-card-head">
+              <span class="dl-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              </span>
+              <div class="dl-card-title">
+                <h4>Linux</h4>
+                <p>amd64 / arm64</p>
+                <p>deb 包与通用包</p>
+              </div>
+              <span class="dl-badge">Linux</span>
+            </div>
+            <ul class="dl-files">
+              <li>
+                <div class="f-info">
+                  <span class="f-name">NovaForge Remote</span>
+                  <span class="f-meta">安装包 · .deb / 通用包</span>
+                </div>
+                <a class="btn btn-primary btn-sm" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">前往下载</a>
+              </li>
+            </ul>
+            <details class="dl-note">
+              <summary>安装说明</summary>
+              <div class="dl-note-body">
+                <p>deb 包使用 <code>sudo dpkg -i</code> 安装；通用包解压后赋予可执行权限即可运行。</p>
+              </div>
+            </details>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- 移动端 -->
+      <div class="dl-group">
+        <h3 class="dl-group-title">移动端</h3>
+        <div class="dl-grid">
+
+          <article class="dl-card" data-platform="android">
+            <div class="dl-card-head">
+              <span class="dl-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 18h3"/></svg>
+              </span>
+              <div class="dl-card-title">
+                <h4>Android</h4>
+                <p>arm64 · Android 8.0 及以上</p>
+                <p>手机端可作为控制端或被控端</p>
+              </div>
+              <span class="dl-badge">Android</span>
+            </div>
+            <ul class="dl-files">
+              <li>
+                <div class="f-info">
+                  <span class="f-name">NovaForge Remote</span>
+                  <span class="f-meta">安装包 · .apk</span>
+                </div>
+                <a class="btn btn-ghost btn-sm" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">前往下载</a>
+              </li>
+            </ul>
+            <details class="dl-note">
+              <summary>安装说明</summary>
+              <div class="dl-note-body">
+                <p>安装前需在系统里允许「安装未知来源应用」；被控端需要开启无障碍与屏幕采集权限。</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="dl-card" data-platform="ios">
+            <div class="dl-card-head">
+              <span class="dl-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 18h3"/></svg>
+              </span>
+              <div class="dl-card-title">
+                <h4>iOS</h4>
+                <p>arm64 · 未签名构建</p>
+                <p>需自行签名后安装</p>
+              </div>
+              <span class="dl-badge">iOS</span>
+            </div>
+            <ul class="dl-files">
+              <li>
+                <div class="f-info">
+                  <span class="f-name">NovaForge Remote</span>
+                  <span class="f-meta">未签名包 · 需自签</span>
+                </div>
+                <a class="btn btn-ghost btn-sm" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">前往下载</a>
+              </li>
+            </ul>
+            <details class="dl-note">
+              <summary>安装说明</summary>
+              <div class="dl-note-body">
+                <p>个人开发者账号无法上架 App Store 分发，此处提供未签名构建，需用自有证书或侧载工具签名后安装。</p>
+              </div>
+            </details>
+          </article>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 服务器与连接 -->
+  <section class="section section-alt" id="servers">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>连接方式：官方服务器或你自己的服务器</h2>
+        <p class="section-sub">Remote 通过信号服务器完成设备发现与连接协商。默认连官方服务器，也可以填自己的地址和端口。</p>
+      </div>
+
+      <div class="rm-server-grid">
+        <div class="rm-server-card">
+          <h4>官方服务器（预置）</h4>
+          <p>安装即用，不需要任何配置。同一账号下的设备自动出现在设备列表里。</p>
+          <code>signal.novaforge.dev:9099</code>
+        </div>
+        <div class="rm-server-card">
+          <h4>自建服务器</h4>
+          <p>在设置中打开「使用自建服务器」，填写主机与端口即可。服务端代码随本仓库发布，用 Docker Compose 一条命令拉起。</p>
+          <code>server/novaforge-signal</code>
+        </div>
+        <div class="rm-server-card">
+          <h4>多服务器与自定义服务器</h4>
+          <p>可保存多台服务器并在其间切换，添加后进入自己的服务器列表，不必每次重填地址端口。</p>
+          <p class="rm-tag-line">客户端多服务器管理正在开发，当前版本支持官方服务器与一台自建服务器。</p>
+        </div>
+      </div>
+
+      <div class="rm-split-note">
+        自建服务器与官方服务器之间数据互不相通：用自建服务器时，设备列表、连接与账号同步都走你自己的服务器。
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能 -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>能力</h2>
+      </div>
+      <div class="rm-server-grid">
+        <div class="rm-server-card">
+          <h4>远程桌面</h4>
+          <p>跨设备看屏与操作，作为控制端连接自己的另一台电脑或手机。</p>
+        </div>
+        <div class="rm-server-card">
+          <h4>文件互传</h4>
+          <p>连接建立后直接在两端之间传输文件，不经过第三方网盘中转。</p>
+        </div>
+        <div class="rm-server-card">
+          <h4>账号统一</h4>
+          <p>与 NovaForge 其它产品共用一套账号，登录一次即可在设备间同步。</p>
+        </div>
+        <div class="rm-server-card">
+          <h4>开源可自托管</h4>
+          <p>客户端与服务端源码公开，可自行编译、自行部署，不依赖我们的服务器也能用。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 授权 -->
+  <section class="section section-alt" id="license">
+    <div class="wrap wrap-narrow">
+      <div class="section-head">
+        <h2>授权与来源</h2>
+      </div>
+      <details class="faq" open>
+        <summary>这个项目和 CrossDesk 是什么关系？</summary>
+        <p>NovaForge Remote 基于开源项目 CrossDesk 二次开发，遵循 GPL-3.0-only。我们保留上游的作者署名与许可证声明，改名、换品牌、接自有服务端与发布链，但不会移除上游版权信息。</p>
+      </details>
+      <details class="faq">
+        <summary>可以自己编译吗？</summary>
+        <p>可以。仓库里有完整的构建脚本与 CI 流水线，覆盖 Windows、macOS、Linux、Android、iOS。自建服务器需要的服务端代码也在同一仓库内。</p>
+      </details>
+      <details class="faq">
+        <summary>安装包没有数字签名怎么办？</summary>
+        <p>Windows 会提示未知发布者，macOS 会提示无法验证开发者，都属于未签名构建的正常现象。介意的话可以按仓库文档自行编译。</p>
+      </details>
+      <details class="faq">
+        <summary>Remote 和 Flash / Studio 装在一起会冲突吗？</summary>
+        <p>不会。三者是独立产品，安装目录、进程名与服务名各不相同，可同时安装。</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- 结尾 CTA -->
+  <section class="cta-band" aria-labelledby="ctaTitle">
+    <div class="wrap">
+      <div class="cta-inner">
+        <div class="cta-copy">
+          <h2 id="ctaTitle">先在两台设备上装起来</h2>
+          <p>桌面端与移动端使用同一账号登录，装好即可在设备列表里互相连接。需要完全自主可控时，把服务器换成你自己的。</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="#download">下载</a>
+          <a class="btn btn-outline btn-lg" href="https://github.com/231ljk/NovaForge-Remote" target="_blank" rel="noopener">查看源码</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="nf-foot">
+  <div class="nf-foot-inner">
+    <span class="nf-copy">© 2026 NovaForge · 开放平台</span>
+    <a href="index.html">开放平台</a>
+    <a href="download.html">下载</a>
+    <a href="remote.html">Remote</a>
+    <a href="ha.html">HA 集成</a>
+    <a href="extension.html">浏览器插件</a>
+    <a href="mcp.html">MCP 服务</a>
+    <a href="skills.html">技能库</a>
+    <a href="https://github.com/231ljk/NovaForge-Remote" target="_blank" rel="noopener">NovaForge-Remote</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="terms.html">服务条款</a>
+  </div>
+</footer>
+
+<script src="assets/chrome.js?v=20261201" defer></script>
+</body>
+</html>
