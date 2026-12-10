@@ -82,12 +82,14 @@
         </p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="#download">
+          <a class="btn btn-primary btn-lg" href="#download" data-rm-dl>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
-            <span>选择平台下载</span>
+            <span data-rm-dl-text>选择平台下载</span>
           </a>
           <a class="btn btn-outline btn-lg" href="https://github.com/231ljk/NovaForge-Remote/releases" target="_blank" rel="noopener">GitHub Releases</a>
         </div>
+
+        <p class="hero-note rm-ua-hint" id="rmUaHint" aria-live="polite">正在识别你的设备…</p>
 
         <p class="hero-note">源码仓库：<a href="https://github.com/231ljk/NovaForge-Remote" target="_blank" rel="noopener">231ljk/NovaForge-Remote</a> · 遵循 GPL-3.0-only</p>
       </div>
@@ -488,7 +490,7 @@ cd7f44ca57e3df82d89c6b3f60214dacdd58dbe172c196527dc3288ebde4502f  novaforge-remo
           <p>桌面端与移动端使用同一账号登录，装好即可在设备列表里互相连接。需要完全自主可控时，把服务器换成你自己的。</p>
         </div>
         <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="#download">下载</a>
+          <a class="btn btn-primary btn-lg" href="#download" data-rm-dl><span data-rm-dl-text>下载</span></a>
           <a class="btn btn-outline btn-lg" href="https://github.com/231ljk/NovaForge-Remote" target="_blank" rel="noopener">查看源码</a>
         </div>
       </div>
@@ -514,5 +516,6 @@ cd7f44ca57e3df82d89c6b3f60214dacdd58dbe172c196527dc3288ebde4502f  novaforge-remo
 </footer>
 
 <script src="assets/chrome.js?v=20261201" defer></script>
+<script src="assets/remote.js?v=20261210" defer></script>
 </body>
 </html>
