@@ -10,8 +10,24 @@
 
 const { spawn } = require('node:child_process')
 const path = require('node:path')
+const fs = require('node:fs')
 
 const ROOT = path.resolve(__dirname, '..')
+
+// —— 加载 .env（server/.env 或 ROOT/.env，先匹配的生效）——
+for (const f of [path.join(ROOT, 'server', '.env'), path.join(ROOT, '.env')]) {
+  if (fs.existsSync(f)) {
+    for (const line of fs.readFileSync(f, 'utf-8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/)
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '')
+    }
+  }
+}
+
+// —— Agent 默认 token（如果 .env 没配，用 HA_ACCESS_TOKEN 自动转成 HA_TOKEN）——
+if (!process.env.HA_TOKEN && process.env.HA_ACCESS_TOKEN) {
+  process.env.HA_TOKEN = process.env.HA_ACCESS_TOKEN
+}
 
 // ==== 进程清单 ====
 const PROCESSES = [
