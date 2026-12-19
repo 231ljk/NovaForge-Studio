@@ -1,0 +1,123 @@
+# Dependencies and package caches
+node_modules/
+node_modules-*/
+.npm-cache/
+
+# Local runtimes, SDKs and toolchains
+.node-runtime/
+.rustup/
+.cargo/
+.android-home/
+.gradle-home/
+java/
+ohos-sdk/
+tools/
+
+# Build outputs and release artifacts
+out/
+dist/
+release/
+releases/
+nf-artifacts/
+nf-build/
+pkg/
+packages/
+firmware-dist/
+public/firmware/
+build-cache-*/
+tmp/
+.android-debug/
+.vscode-test-web/
+.hvigor/
+.cache/
+
+# Keep distributable Electron resources, never large model weights
+# build/mimo 下的 llama-server.exe 属本地运行时二进制，不进版本库（打包时本地存在即可）
+build/*
+!build/icon.png
+!build/icon.ico
+!build/entitlements.mac.plist
+!build/license.txt
+build/mimo/
+*.gguf
+
+# 安装包产物：由 GitHub / Gitee Release 分发，不进版本库
+site/downloads/
+
+# 运营与上架材料（应用宝材料、软著源码、客服知识库、内部计划文档）
+store/
+.trae/
+客服知识库-*
+
+# 编辑器/工具缓存与临时备份
+*.bak
+*.salive
+.kotlin/
+.pai/
+.tmp-shots/
+.trae-html-share-packages/
+
+# Native build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+*.xcuserstate
+
+# Secrets and signing materials
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+*.keystore
+*.jks
+android/keystore.properties
+*.pem
+
+# Logs and OS/editor files
+*.log
+*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.vscode/
+.codebuddy/
+
+# Independent nested repository (has its own remote and pending changes)
+ha-integration/
+
+# === NovaForge HA Relay ===
+server/.env
+server/.env.local
+server/.env.*.local
+scripts/.env
+scripts/.env.local
+
+# === Build artifacts ===
+native/windows/bin/
+native/windows/obj/
+native/android/.gradle/
+native/android/local.properties
+**/*.apk
+**/*.ipa
+**/*.hap
+**/*.zip
+**/*.dmg
+**/*.deb
+
+# === IDE / OS ===
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# === Test tokens (不要提交) ===
+*.token
+.secret
+credentials.json

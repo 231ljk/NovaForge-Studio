@@ -1,0 +1,11 @@
+import Combine
+import Foundation
+
+public struct AuthOutcome {
+    public var ok: Bool
+    public var account: NfAccount?
+    public var code: String
+    public var message: String
+    public var needsCreate: Bool
+    public var networkError: Bool
+}

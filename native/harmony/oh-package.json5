@@ -1,0 +1,10 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "novaforge-studio-native",
+  "version": "0.1.0",
+  "description": "NovaForge Studio HarmonyOS native client",
+  "main": "",
+  "author": "NovaForge",
+  "license": "",
+  "dependencies": {}
+}

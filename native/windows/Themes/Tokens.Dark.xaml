@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!--
+        深色语义令牌：与 Light 资源键一一对应，只换色值。
+        深色不是简单反相，保留陶土橙的温度，边框降低对比避免刺眼。
+    -->
+    <SolidColorBrush x:Key="BrushBg" Color="#1D1C1B" />
+    <SolidColorBrush x:Key="BrushSurface" Color="#262524" />
+    <SolidColorBrush x:Key="BrushSurfaceAlt" Color="#2E2C2A" />
+    <SolidColorBrush x:Key="BrushSidebar" Color="#191817" />
+    <SolidColorBrush x:Key="BrushBorder" Color="#3B3733" />
+    <SolidColorBrush x:Key="BrushBorderStrong" Color="#4C4742" />
+
+    <SolidColorBrush x:Key="BrushText" Color="#F4F0E9" />
+    <SolidColorBrush x:Key="BrushTextMuted" Color="#A79E93" />
+    <SolidColorBrush x:Key="BrushTextFaint" Color="#7A736A" />
+    <SolidColorBrush x:Key="BrushTextInverse" Color="#1B1917" />
+
+    <SolidColorBrush x:Key="BrushAccent" Color="#E08A68" />
+    <SolidColorBrush x:Key="BrushAccentHover" Color="#EDA184" />
+    <SolidColorBrush x:Key="BrushAccentSoft" Color="#3B2A23" />
+    <SolidColorBrush x:Key="BrushOnAccent" Color="#1D1410" />
+
+    <SolidColorBrush x:Key="BrushSuccess" Color="#6FBF97" />
+    <SolidColorBrush x:Key="BrushSuccessSoft" Color="#22312A" />
+    <SolidColorBrush x:Key="BrushWarning" Color="#E0B25C" />
+    <SolidColorBrush x:Key="BrushWarningSoft" Color="#332B1C" />
+    <SolidColorBrush x:Key="BrushDanger" Color="#E2705F" />
+    <SolidColorBrush x:Key="BrushDangerSoft" Color="#3A2521" />
+
+    <SolidColorBrush x:Key="BrushHover" Color="#34302C" />
+    <SolidColorBrush x:Key="BrushSelected" Color="#3B2A23" />
+    <SolidColorBrush x:Key="BrushOverlay" Color="#99000000" />
+
+    <CornerRadius x:Key="RadiusCard">12</CornerRadius>
+    <CornerRadius x:Key="RadiusControl">8</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+    <Thickness x:Key="PaddingCard">20</Thickness>
+    <Thickness x:Key="PaddingPage">28</Thickness>
+    <sys:Double x:Key="FontSizeBody">13.5</sys:Double>
+</ResourceDictionary>

@@ -1,0 +1,342 @@
+<UserControl x:Class="NovaForge.Windows.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1180">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28">
+
+            <!-- 页头 -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="本机状态" Style="{DynamicResource TextH1}" />
+                    <TextBlock Text="串口、工具链、网关、Home Assistant、AI 的真实可用状态都在这里，连不上就写明原因。"
+                               Style="{DynamicResource TextMuted}" Margin="0,6,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Border Style="{DynamicResource PillBorder}" Background="{DynamicResource BrushAccentSoft}">
+                        <TextBlock Text="{Binding Version}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource BrushAccent}" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- 概览指标 -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{DynamicResource Card}" Margin="0,0,14,0" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="设备" Style="{DynamicResource TextLabel}" />
+                        <TextBlock Text="{Binding Devices.Count}" Style="{DynamicResource TextH2}" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding DeviceSummary}" Style="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{DynamicResource Card}" Margin="0,0,14,0" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="串口" Style="{DynamicResource TextLabel}" />
+                        <TextBlock Text="{Binding SerialButtonLabel}" Style="{DynamicResource TextH2}" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding PortCountLabel}" Style="{DynamicResource TextMuted}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{DynamicResource Card}" Margin="0,0,14,0" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="板卡库" Style="{DynamicResource TextLabel}" />
+                        <TextBlock Text="{Binding BoardCount}" Style="{DynamicResource TextH2}" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding BoardSummary}" Style="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{DynamicResource Card}" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="工具链" Style="{DynamicResource TextLabel}" />
+                        <TextBlock Text="{Binding ToolchainReadyLabel}" Style="{DynamicResource TextH3}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ToolchainChecked}" Style="{DynamicResource TextMuted}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 设备与快捷入口 -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{DynamicResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="设备" Style="{DynamicResource TextH3}" />
+                            <Button HorizontalAlignment="Right" Content="管理设备" Style="{DynamicResource GhostButton}"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="devices" />
+                        </Grid>
+
+                        <TextBlock Text="还没有登记设备。到「设备」页添加，或用串口台先确认板子在线。" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TextMuted}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasDevices}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <ItemsControl ItemsSource="{Binding Devices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,0,0,1"
+                                            Padding="2,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" Style="{DynamicResource TextStrong}" />
+                                                <TextBlock Style="{DynamicResource TextMuted}" Margin="0,2,0,0">
+                                                    <Run Text="{Binding BoardLabel, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding TransportLabel, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding Endpoint, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusLabel}" Style="{DynamicResource TextMuted}"
+                                                           HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding Online, StringFormat=在线状态：{0}}" Foreground="{DynamicResource BrushTextFaint}"
+                                                           FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{DynamicResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="快捷入口" Style="{DynamicResource TextH3}" />
+                        <TextBlock Text="阶段 A 只有首页与设置是完整页，其余入口都明确写“开发中”。"
+                                   Style="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,12" />
+                        <UniformGrid Columns="2">
+                            <Button Content="设备管理" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,8"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="devices" />
+                            <Button Content="固件烧录" Style="{DynamicResource SecondaryButton}" Margin="0,0,0,8"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="firmware" />
+                            <Button Content="积木编程" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,8"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="blocks" />
+                            <Button Content="控制台" Style="{DynamicResource SecondaryButton}" Margin="0,0,0,8"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="control" />
+                            <Button Content="Home Assistant" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,8"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="ha" />
+                            <Button Content="AI 助手" Style="{DynamicResource SecondaryButton}" Margin="0,0,0,8"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="ai" />
+                            <Button Content="设置" Style="{DynamicResource GhostButton}" Margin="0,0,6,0"
+                                    Command="{Binding OpenPageCommand}" CommandParameter="settings" />
+                            <Button Content="重新探测" Style="{DynamicResource GhostButton}" Command="{Binding RefreshAllCommand}" />
+                        </UniformGrid>
+                        <Border Style="{DynamicResource Divider}" Margin="0,12,0,10" />
+                        <TextBlock Text="{Binding GatewayText}" Style="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding HaText}" Style="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding AiText}" Style="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 概览卡 -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 串口 -->
+                <Border Grid.Row="0" Grid.Column="0" Style="{DynamicResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="串口" Style="{DynamicResource TextH3}" />
+                            <Border HorizontalAlignment="Right" Style="{DynamicResource PillBorder}">
+                                <TextBlock Text="USB 转串口 / 开发板" FontSize="11"
+                                           Foreground="{DynamicResource BrushTextMuted}" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding PortCountLabel}" Style="{DynamicResource TextMuted}" Margin="0,8,0,0" />
+                        <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}"
+                                  DisplayMemberPath="Display" Style="{DynamicResource InputCombo}" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding SerialHint}" Style="{DynamicResource TextMuted}" Margin="0,6,0,0" />
+                        <TextBlock Text="{Binding SerialState}" Style="{DynamicResource TextStrong}" Margin="0,8,0,0" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="打开串口" Style="{DynamicResource PrimaryButton}" Command="{Binding OpenSerialCommand}" />
+                            <Button Content="关闭" Style="{DynamicResource SecondaryButton}" Command="{Binding CloseSerialCommand}" Margin="8,0,0,0" />
+                            <Button Content="刷新" Style="{DynamicResource GhostButton}" Command="{Binding RefreshPortsCommand}" Margin="4,0,0,0" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,10,0,0">
+                            <TextBlock Text="采集的串口只用于看日志，" Style="{DynamicResource TextMuted}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 工具链 -->
+                <Border Grid.Row="0" Grid.Column="2" Style="{DynamicResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="工具链" Style="{DynamicResource TextH3}" />
+                            <Border HorizontalAlignment="Right" Style="{DynamicResource PillBorder}">
+                                <TextBlock Text="{Binding ToolchainReadyLabel}" FontSize="11"
+                                           Foreground="{DynamicResource BrushTextMuted}" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding ToolchainDetail}" Style="{DynamicResource TextMuted}" Margin="0,8,0,0" />
+                        <TextBlock Text="arduino-cli" Style="{DynamicResource TextLabel}" Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding ToolchainCliPath}" Style="{DynamicResource TextMono}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="esptool" Style="{DynamicResource TextLabel}" Margin="0,10,0,4" />
+                        <TextBlock Text="{Binding ToolchainEsptoolPath}" Style="{DynamicResource TextMono}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="构建产物目录" Style="{DynamicResource TextLabel}" Margin="0,10,0,4" />
+                        <TextBlock Text="{Binding ToolchainBuildDir}" Style="{DynamicResource TextMono}" TextTrimming="CharacterEllipsis" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="探测工具链" Style="{DynamicResource SecondaryButton}" Command="{Binding DetectToolchainCommand}" />
+                            <TextBlock Text="{Binding ToolchainChecked}" Style="{DynamicResource TextMuted}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 网关 -->
+                <Border Grid.Row="2" Grid.Column="0" Style="{DynamicResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="局域网网关" Style="{DynamicResource TextH3}" />
+                            <Border HorizontalAlignment="Right" Style="{DynamicResource PillBorder}">
+                                <TextBlock Text="127.0.0.1:18700" FontSize="11"
+                                           Foreground="{DynamicResource BrushTextMuted}" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding GatewayText}" Style="{DynamicResource TextBody}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="探测网关" Style="{DynamicResource SecondaryButton}" Command="{Binding ProbeGatewayCommand}" />
+                            <Button Content="刷新全部" Style="{DynamicResource GhostButton}" Command="{Binding RefreshAllCommand}" Margin="6,0,0,0" />
+                        </WrapPanel>
+                        <Border Style="{DynamicResource Divider}" Margin="0,12,0,0" />
+                        <TextBlock Text="{Binding DataDir}" Style="{DynamicResource TextMono}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- HA + AI -->
+                <Border Grid.Row="2" Grid.Column="2" Style="{DynamicResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Home Assistant" Style="{DynamicResource TextH3}" />
+                        <TextBlock Text="{Binding HaText}" Style="{DynamicResource TextBody}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        <Button Content="测试 HA" Style="{DynamicResource SecondaryButton}" HorizontalAlignment="Left"
+                                Command="{Binding TestHaCommand}" Margin="0,12,0,0" />
+                        <Border Style="{DynamicResource Divider}" Margin="0,14,0,10" />
+                        <TextBlock Text="AI 助手" Style="{DynamicResource TextH3}" />
+                        <TextBlock Text="{Binding AiText}" Style="{DynamicResource TextBody}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 数据 -->
+                <Border Grid.Row="4" Grid.ColumnSpan="3" Style="{DynamicResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="本地工作区" Style="{DynamicResource TextH3}" />
+                            <TextBlock Text="{Binding DeviceText}" Style="{DynamicResource TextBody}" Margin="0,8,0,0" />
+                            <TextBlock Text="设备 / 工程 / 场景与 Electron 版共用同一份 JSON，只在不存在时补建空文件，不覆盖既有记录。"
+                                       Style="{DynamicResource TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap" MaxWidth="780" HorizontalAlignment="Left" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AccountEmail}" Style="{DynamicResource TextStrong}" HorizontalAlignment="Right" />
+                            <TextBlock Text="已登录" Style="{DynamicResource TextMuted}" HorizontalAlignment="Right" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- 串口台 -->
+            <Border Style="{DynamicResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="串口台" Style="{DynamicResource TextH3}" />
+                        <TextBlock Text="给板子发一行命令，回显按行着色" Style="{DynamicResource TextMuted}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <ListBox ItemsSource="{Binding Lines}" Height="228" Style="{DynamicResource PlainList}"
+                             HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{DynamicResource TextMono}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="端口" Style="{DynamicResource TextLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}"
+                                  DisplayMemberPath="Path" Width="110" Style="{DynamicResource InputCombo}" />
+                        <TextBlock Grid.Column="2" Text="波特率" Style="{DynamicResource TextLabel}"
+                                   VerticalAlignment="Center" Margin="14,0,8,0" />
+                        <WrapPanel Grid.Column="3" Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Width="120" Style="{DynamicResource InputCombo}" />
+                        </WrapPanel>
+                        <StackPanel Grid.Column="4" Orientation="Horizontal">
+                            <Button Content="清屏" Style="{DynamicResource GhostButton}" Command="{Binding ClearLinesCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource InputBox}"
+                                 ToolTip="例如 help、status，按回车也可发送" KeyDown="OnInputKeyDown" />
+                        <Button Grid.Column="1" Content="发送" Style="{DynamicResource PrimaryButton}" Margin="10,0,0,0"
+                                Command="{Binding SendCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 阶段说明 -->
+            <Border Style="{DynamicResource Card}" Background="{DynamicResource BrushSurfaceAlt}">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="阶段 A 已落地 / 待落地" Style="{DynamicResource TextH3}" />
+                        <TextBlock Style="{DynamicResource TextBody}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="已落地：登录、主框架、首页、设置，以及账号、设备数据、串口、工具链、网关、Home Assistant、AI 七项服务。待落地（页面显式标注“开发中”）：设备、固件、积木、控制、Home Assistant 实体、AI 会话六页的交互界面。" />
+                        <TextBlock Style="{DynamicResource TextMuted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="数据目录与 Electron 共用，但本机不监听 18700 端口、不自动打开任何端口，只在用户点按钮时才发起连接。" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer></UserControl>
