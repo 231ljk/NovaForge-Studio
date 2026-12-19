@@ -4,6 +4,19 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 
+// —— 自动加载 .env（零依赖，server/.env 或 项目根/.env 二选一）——
+function loadDotEnv() {
+  for (const f of [path.join(__dirname, '.env'), path.join(__dirname, '..', '.env')]) {
+    if (fs.existsSync(f)) {
+      for (const line of fs.readFileSync(f, 'utf-8').split(/\r?\n/)) {
+        const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/)
+        if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '')
+      }
+    }
+  }
+}
+loadDotEnv()
+
 const PORT = Number(process.env.PORT || 8801)
 const MINIAPP_APPID = String(process.env.MINIAPP_APPID || '').trim()
 const MINIAPP_SECRET = String(process.env.MINIAPP_SECRET || '').trim()
@@ -802,32 +815,70 @@ function collectSystemInfo() {
   }
 }
 
-// ——— 获取 HA 信息（通过在线 Agent 或直连 HA）———
+// ——— 获取 HA 完整公开信息 ———
 async function collectHaInfo() {
-  const info = { online: false, version: '-', deviceCount: 0, integrationCount: 0, zoneCount: 0, areaCount: 0 }
+  const info = {
+    online: false, version: '-', locationName: '-', state: '-', safeMode: false, recoveryMode: false,
+    country: '-', language: '-', timeZone: '-', currency: '-', elevation: 0, radius: 0,
+    unitSystem: {},
+    totalComponents: 0, officialComponents: 0, customComponents: 0,
+    customComponentList: [],
+    deviceCount: 0, zoneCount: 0,
+    deviceByDomain: [], // [{domain, count}]
+    externalUrl: null, internalUrl: null,
+    latitude: null, longitude: null,
+    debug: false,
+  }
   try {
-    let base = HA_DIRECT_URL
+    const base = HA_DIRECT_URL
     if (!base) return info
-
     const authHeader = HA_ACCESS_TOKEN ? { Authorization: 'Bearer ' + HA_ACCESS_TOKEN } : {}
 
-    // 1) /api/config —— 版本、集成、区域、区域
+    // 1) /api/config —— 几乎所有配置都在这
     const cfg = await fetch(base + '/api/config', { headers: authHeader, signal: AbortSignal.timeout(3000) }).catch(() => null)
     if (cfg && cfg.ok) {
       const j = await cfg.json().catch(() => ({}))
-      info.version = j.version || j.ha_version || '-'
       info.online = true
-      // components = ["homeassistant", "switch", "light", "binary_sensor", ...]
-      if (Array.isArray(j.components)) info.integrationCount = j.components.length
-      // zone (HA 区域配置)
+      info.version = j.version || j.ha_version || '-'
+      info.locationName = j.location_name || '-'
+      info.state = j.state || '-'
+      info.safeMode = !!j.safe_mode
+      info.recoveryMode = !!j.recovery_mode
+      info.country = j.country || '-'
+      info.language = j.language || '-'
+      info.timeZone = j.time_zone || '-'
+      info.currency = j.currency || '-'
+      info.elevation = Number(j.elevation) || 0
+      info.radius = Number(j.radius) || 0
+      info.unitSystem = j.unit_system || {}
+      info.externalUrl = j.external_url || null
+      info.internalUrl = j.internal_url || null
+      info.latitude = j.latitude ?? null
+      info.longitude = j.longitude ?? null
+      info.debug = !!j.debug
+      // components: official (no dot) vs custom (has dot like xiaomi_home.light)
+      const comps = Array.isArray(j.components) ? j.components : []
+      info.totalComponents = comps.length
+      info.customComponentList = comps.filter((c) => c.includes('.'))
+      info.customComponents = info.customComponentList.length
+      info.officialComponents = comps.length - info.customComponents
       if (Array.isArray(j.zone)) info.zoneCount = j.zone.length
     }
 
-    // 2) /api/states —— 设备/实体数
+    // 2) /api/states —— 实体数 + 按 domain 分类统计
     const states = await fetch(base + '/api/states', { headers: authHeader, signal: AbortSignal.timeout(3000) }).catch(() => null)
     if (states && states.ok) {
       const arr = await states.json().catch(() => [])
       info.deviceCount = Array.isArray(arr) ? arr.length : 0
+      const counts = {}
+      for (const s of arr) {
+        const eid = s.entity_id || ''
+        const domain = eid.includes('.') ? eid.split('.')[0] : 'other'
+        counts[domain] = (counts[domain] || 0) + 1
+      }
+      info.deviceByDomain = Object.entries(counts)
+        .map(([domain, count]) => ({ domain, count }))
+        .sort((a, b) => b.count - a.count)
     }
   } catch {}
   return info
@@ -929,6 +980,21 @@ const STATUS_HTML = `<!DOCTYPE html>
     </div>
   </div>
 
+  <div class="grid2">
+    <div class="card">
+      <h2>🧩 集成/组件</h2>
+      <div class="row"><span class="k">总计</span><span class="v"><b id="ic_total">-</b></span></div>
+      <div class="row"><span class="k">官方核心</span><span class="v" id="ic_official">-</span></div>
+      <div class="row"><span class="k">自定义集成</span><span class="v" id="ic_custom">-</span></div>
+      <div id="ic_list" style="margin-top:10px;max-height:200px;overflow-y:auto"></div>
+    </div>
+    <div class="card">
+      <h2>📊 设备类型分布（Top 15）</h2>
+      <div class="row"><span class="k">实体总数</span><span class="v"><b id="dt_total">-</b></span></div>
+      <div id="dt_list" style="margin-top:10px;max-height:200px;overflow-y:auto"></div>
+    </div>
+  </div>
+
   <div class="card">
     <h2>💻 系统信息</h2>
     <div class="row"><span class="k">主机名</span><span class="v" id="sys_host">-</span></div>
@@ -979,10 +1045,40 @@ async function load() {
     if (d.ha.online) { hs.textContent = '已连接'; hs.className='big-num ok'; }
     else { hs.textContent = '离线'; hs.className='big-num err'; }
     const hd = document.getElementById('ha_details'); hd.innerHTML = '';
-    hd.innerHTML = '<div class="row"><span class="k">版本</span><span class="v">'+d.ha.version+'</span></div>' +
-      '<div class="row"><span class="k">设备/实体</span><span class="v">'+d.ha.deviceCount+'</span></div>' +
-      '<div class="row"><span class="k">集成/组件</span><span class="v">'+d.ha.integrationCount+'</span></div>' +
-      '<div class="row"><span class="k">区域</span><span class="v">'+d.ha.zoneCount+'</span></div>';
+    // HA 基础信息
+    let h = '<div class="row"><span class="k">地点名称</span><span class="v">'+d.ha.locationName+'</span></div>' +
+      '<div class="row"><span class="k">版本</span><span class="v">'+d.ha.version+'</span></div>' +
+      '<div class="row"><span class="k">运行状态</span><span class="v"><span class="pill pill-ok">'+d.ha.state+'</span></span></div>' +
+      '<div class="row"><span class="k">安全模式</span><span class="v">'+(d.ha.safeMode?'<span class="pill pill-warn">是</span>':'否')+'</span></div>' +
+      '<div class="row"><span class="k">恢复模式</span><span class="v">'+(d.ha.recoveryMode?'<span class="pill pill-warn">是</span>':'否')+'</span></div>' +
+      '<div class="row"><span class="k">国家</span><span class="v">'+d.ha.country+'</span></div>' +
+      '<div class="row"><span class="k">语言</span><span class="v">'+d.ha.language+'</span></div>' +
+      '<div class="row"><span class="k">时区</span><span class="v">'+d.ha.timeZone+'</span></div>' +
+      '<div class="row"><span class="k">货币</span><span class="v">'+d.ha.currency+'</span></div>' +
+      '<div class="row"><span class="k">海拔 / 半径</span><span class="v">'+d.ha.elevation+'m / '+d.ha.radius+'m</span></div>';
+    if (d.ha.latitude !== null) h += '<div class="row"><span class="k">坐标</span><span class="v">'+d.ha.latitude+', '+d.ha.longitude+'</span></div>';
+    hd.innerHTML = h;
+    // 3) 集成/组件
+    document.getElementById('ic_total').textContent = d.ha.totalComponents;
+    document.getElementById('ic_official').textContent = d.ha.officialComponents;
+    document.getElementById('ic_custom').textContent = d.ha.customComponents;
+    const icList = document.getElementById('ic_list'); icList.innerHTML = '';
+    for (const c of (d.ha.customComponentList || [])) {
+      const row = document.createElement('div'); row.className='row';
+      row.innerHTML = '<span class="v">'+c+'</span>';
+      icList.appendChild(row);
+    }
+    // 4) 设备类型分布
+    document.getElementById('dt_total').textContent = d.ha.deviceCount;
+    const dtList = document.getElementById('dt_list'); dtList.innerHTML = '';
+    const maxBar = Math.max(1, ...(d.ha.deviceByDomain || []).map(x=>x.count));
+    for (const item of (d.ha.deviceByDomain || []).slice(0, 15)) {
+      const row = document.createElement('div'); row.className='row';
+      const pct = Math.round(item.count / maxBar * 100);
+      row.innerHTML = '<span class="k">'+item.domain+'</span>' +
+        '<span class="v"><span style="display:inline-block;background:#0ea5e9;height:8px;width:'+pct+'%;border-radius:4px;margin-right:4px;"></span>'+item.count+'</span>';
+      dtList.appendChild(row);
+    }
     // System
     document.getElementById('sys_host').textContent = d.system.hostname;
     document.getElementById('sys_os').textContent = d.system.platform;
