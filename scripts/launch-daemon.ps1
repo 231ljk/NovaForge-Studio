@@ -38,7 +38,7 @@ Start-Sleep 5
 
 # --- Launch Agent as detached process ---
 $agentLog = "$env:TEMP\nf-agent.log"
-$token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI1MmNlYzY5ZDRkNGU0NTM3OGY1N2I3NzEzMjEzMWM5ZCIsImlhdCI6MTc5NzY1NTIzMiwiZXhwIjoyMTEzMDE1MjMyfQ.YsfaQHJEj4l8uj0itEfiFREGgt22QXfS6PfBDT9D3PM'
+$token = ''
 $agentProc = Start-Process -FilePath $node `
   -ArgumentList "scripts\agent.js" `
   -WorkingDirectory "$root" `

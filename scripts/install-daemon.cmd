@@ -16,7 +16,7 @@ echo node index.js
 ) > "%ROOT%\server\relay-run.cmd"
 
 REM === 2. 创建 Agent 包装脚本 ===
-set "TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI1MmNlYzY5ZDRkNGU0NTM3OGY1N2I3NzEzMjEzMWM5ZCIsImlhdCI6MTc5NzY1NTIzMiwiZXhwIjoyMTEzMDE1MjMyfQ.YsfaQHJEj4l8uj0itEfiFREGgt22QXfS6PfBDT9D3PM"
+set "TOKEN="
 (
 echo @echo off
 echo cd /d "%ROOT%"

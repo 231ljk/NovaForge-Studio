@@ -31,7 +31,7 @@ start "NovaForge-Relay" /MIN cmd /c "cd /d "%cd%\server" && for /l %%i in (1,1,9
 REM ---- 3. 启动 Agent（守护: 崩溃自动重启）----
 echo [3/3] 启动 Relay Agent
 timeout /t 2 /nobreak >nul
-start "NovaForge-Agent" /MIN cmd /c "cd /d "%cd%" && for /l %%i in (1,1,9999) do ( set RELAY_URL=http://127.0.0.1:8801 && set HA_URL=http://127.0.0.1:8123 && set HA_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI1MmNlYzY5ZDRkNGU0NTM3OGY1N2I3NzEzMjEzMWM5ZCIsImlhdCI6MTc5NzY1NTIzMiwiZXhwIjoyMTEzMDE1MjMyfQ.YsfaQHJEj4l8uj0itEfiFREGgt22QXfS6PfBDT9D3PM && set WS_PROXY_PORT=18701 && node scripts\agent.js && echo [Agent] 退出，3秒后重启... && timeout /t 3 /nobreak >nul )"
+start "NovaForge-Agent" /MIN cmd /c "cd /d "%cd%" && for /l %%i in (1,1,9999) do ( set RELAY_URL=http://127.0.0.1:8801 && set HA_URL=http://127.0.0.1:8123 && set HA_TOKEN= && set WS_PROXY_PORT=18701 && node scripts\agent.js && echo [Agent] 退出，3秒后重启... && timeout /t 3 /nobreak >nul )"
 
 REM ---- 4. 等待就绪 ----
 timeout /t 4 /nobreak >nul

@@ -26,7 +26,7 @@ const PROCESSES = [
       HA_DIRECT_URL: process.env.HA_DIRECT_URL || 'http://127.0.0.1:8123',
       HA_ACCESS_TOKEN:
         process.env.HA_ACCESS_TOKEN ||
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI1MmNlYzY5ZDRkNGU0NTM3OGY1N2I3NzEzMjEzMWM5ZCIsImlhdCI6MTc5NzY1NTIzMiwiZXhwIjoyMTEzMDE1MjMyfQ.YsfaQHJEj4l8uj0itEfiFREGgt22QXfS6PfBDT9D3PM',
+        '',
     },
   },
   {
@@ -39,7 +39,7 @@ const PROCESSES = [
       HA_URL: process.env.HA_URL || 'http://127.0.0.1:8123',
       HA_TOKEN:
         process.env.HA_TOKEN ||
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI1MmNlYzY5ZDRkNGU0NTM3OGY1N2I3NzEzMjEzMWM5ZCIsImlhdCI6MTc5NzY1NTIzMiwiZXhwIjoyMTEzMDE1MjMyfQ.YsfaQHJEj4l8uj0itEfiFREGgt22QXfS6PfBDT9D3PM',
+        '',
       WS_PROXY_PORT: process.env.WS_PROXY_PORT || '18701',
     },
   },
